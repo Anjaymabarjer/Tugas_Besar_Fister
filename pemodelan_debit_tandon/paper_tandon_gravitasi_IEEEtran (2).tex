@@ -1,0 +1,516 @@
+% Dikompilasi dengan: pdflatex (Overleaf: template IEEEtran, mode "journal")
+% Letakkan gambar berikut di folder yang sama atau di subfolder figures/ (png/pdf):
+%   fig_skema_sistem.png, Screenshot 2026-12-14 123224.png, fig_verifikasi_galat.png,
+%   fig_katup.png, fig_tinggi.png, fig_sens.png, fig_reynolds.png, fig_waktu.png,
+%   fig_rasio.png, fig_rantai_pengukuran.png, serta fig_kode_<awal>_<akhir>.png
+% Jika berkas gambar belum ada, dokumen tetap terkompilasi dengan kotak pengganti.
+\documentclass[journal]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{array}
+
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+\newcommand{\figorbox}[3]{\IfFileExists{#1}{\includegraphics[width=#2]{#1}}{\IfFileExists{figures/#1}{\includegraphics[width=#2]{figures/#1}}{\fbox{\parbox{#2}{\centering\vspace{2em}#3\vspace{2em}}}}}}
+\newcommand{\codeblock}[2]{\noindent\figorbox{fig_kode_#1_#2.png}{\columnwidth}{[Potongan kode Python baris #1--#2]}\par\vspace{0.35em}}
+
+\def\abstractname{Abstrak}\def\IEEEkeywordsname{Kata Kunci}
+\renewcommand{\figurename}{Gambar}\renewcommand{\tablename}{Tabel}\renewcommand{\refname}{Daftar Pustaka}
+\renewcommand{\thesubsection}{\Alph{subsection}}\renewcommand{\thesubsectiondis}{\Alph{subsection}.}
+\begin{document}
+
+\title{Analisis Sensitivitas Debit Aliran Air terhadap Variasi Bukaan Katup dan Dimensi Pipa pada Sistem Tandon Gravitasi Menggunakan Simulasi Python}
+
+\author{Mi'raj Fahri Abdillah and Ardhana Rassya Racha Ramadhan\\
+Departemen Teknik Instrumentasi, Fakultas Vokasi, Institut Teknologi Sepuluh Nopember}
+
+\maketitle
+
+\begin{abstract}
+Sistem tandon gravitasi banyak dijumpai pada instalasi air rumah tangga dan perangkat uji laboratorium fluida, tetapi laju aliran keluarannya bergantung pada gabungan elevasi tandon, dimensi pipa, gesekan dinding, dan karakteristik katup. Penelitian ini menurunkan persamaan analitis debit aliran air terhadap persentase bukaan katup dari hukum kekekalan massa, persamaan Bernoulli termodifikasi, persamaan Darcy-Weisbach, dan koefisien hambatan katup untuk dua mekanisme keran, yaitu keran putar ulir (linear) dan keran engkol (quick-opening). Persamaan tersebut dipetakan langsung ke program Python berbasis terminal yang menerima dimensi pipa, diameter keran, ketinggian tandon, dan volume tandon secara interaktif. Seluruh nilai masukan pada simulasi merupakan nilai fiktif yang dipakai untuk menguji bahwa program berjalan dengan benar, bukan data instalasi nyata. Pada nilai uji tersebut, debit maksimum keran ulir 1/2 inci pada ketinggian 3 m adalah 29,93 L/menit dan keran engkol 47,69 L/menit; keran engkol telah mencapai 67,3\% kapasitas maksimumnya pada bukaan 10\%. Waktu pengosongan model dinamis sekitar 7,2\% lebih lama daripada model tunak. Program dapat dipakai sebagai dasar pembelajaran, perancangan soft sensor laju alir, dan digital twin sebelum pengujian eksperimental.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bernoulli, debit aliran, instrumentasi aliran, keran quick-opening, keran linear, simulasi Python, tandon gravitasi.
+\end{IEEEkeywords}
+
+\section{Pendahuluan}
+\IEEEPARstart{S}{istem} tandon gravitasi merupakan konfigurasi penyaluran air yang banyak dijumpai pada instalasi rumah tangga bertingkat rendah maupun perangkat uji laboratorium fluida. Laju aliran yang keluar melalui keran tidak hanya ditentukan oleh elevasi tandon, tetapi juga oleh diameter dan panjang pipa penyalur, gesekan dinding pipa, rasio penyempitan ke mulut keran, serta karakteristik hidraulis mekanisme katup yang digunakan \cite{munson,cengel}.
+
+Dua mekanisme keran yang sering dibandingkan adalah keran putar ulir (\textit{globe valve}) dan keran engkol seperempat putaran (\textit{ball valve}). Keran putar ulir mengatur luas bukaan secara bertahap sehingga profil debitnya mendekati linear, sedangkan keran engkol membuka saluran dengan cepat pada persentase bukaan awal (\textit{quick-opening}) \cite{crane}.
+
+Untuk menjembatani teori mekanika fluida dengan perangkat hitung yang fleksibel, penelitian ini merumuskan tiga pertanyaan kajian:
+\begin{enumerate}
+\item Bagaimana menurunkan persamaan analitis tertutup debit aliran air $Q(p)$ dan waktu pengosongan tandon (tunak maupun dinamis) dari hukum dasar fisika dengan parameterisasi satuan praktis?
+\item Seberapa sensitif profil debit dan rezim aliran ($Re_p$) terhadap perubahan mekanisme katup, rasio diameter $d_k/d$, dan elevasi tandon $h$, serta di mana batas validitas asumsi faktor gesekan konstan?
+\item Bagaimana memetakan model ke program Python yang terverifikasi secara numerik dan merumuskan rantai pengukuran serta batas ketidakpastiannya untuk aplikasi \textit{soft sensor} instrumentasi?
+\end{enumerate}
+Nilai masukan yang dipakai pada bagian simulasi adalah nilai fiktif untuk menguji program, sehingga angka yang dilaporkan menunjukkan perilaku model dan kebenaran implementasi, bukan prediksi instalasi tertentu.
+
+\section{Tinjauan Pustaka}
+\subsection{Pemodelan Aliran pada Sistem Pipa dan Katup}
+Dasar pemodelan aliran tak termampatkan di dalam pipa mengacu pada persamaan kontinuitas dan persamaan energi Bernoulli yang diperluas dengan rugi tinggi tekan mayor dan minor \cite{munson,cengel,white}. Rugi mayor akibat gesekan dinding dihitung dengan persamaan Darcy-Weisbach, sedangkan rugi minor pada katup dan sambungan dinyatakan melalui koefisien hambatan yang bergantung pada geometri dan bukaan \cite{crane}.
+
+\subsection{Karakteristik Katup dan Aplikasi Instrumentasi}
+Karakteristik bawaan (\textit{inherent characteristic}) katup lazim dikelompokkan menjadi linear, \textit{equal percentage}, dan \textit{quick-opening} pada kondisi beda tekan konstan \cite{emerson}. Ketika katup dipasang pada jaringan pipa nyata, rugi gesekan pipa yang tumbuh kuadratik terhadap debit menurunkan beda tekan efektif melintasi katup, sehingga kurva terpasangnya (\textit{installed characteristic}) menyimpang bergantung pada otoritas katup (\textit{valve authority}) \cite{emerson,seborg}. Dalam pemodelan hidraulis berbasis komputasi, pendekatan eksplisit faktor gesekan Darcy seperti persamaan Swamee-Jain \cite{swamee} dan Haaland \cite{haaland} banyak dipakai untuk menghindari iterasi implisit Colebrook-White, sementara dinamika pengosongan tangki berbasis hukum Torricelli menjadi tolok ukur dasar pemodelan proses dan \textit{digital twin} pembelajaran fluida \cite{seborg}.
+
+Pada ranah instrumentasi pengukuran, estimasi laju alir tidak langsung (\textit{soft sensor}) memerlukan keterkaitan yang jelas antara model fisika dan rantai pengukuran sensor level maupun posisi aktuator beserta analisis batas ketidakpastiannya \cite{doebelin}. Kajian pustaka menunjukkan bahwa banyak tulisan berfokus pada simulasi CFD atau kendali loop tertutup, namun jarang memadukan penurunan tertutup dua karakteristik keran, verifikasi numerik terhadap metode beda hingga/ODE, batas validitas asumsi gesekan konstan, dan rantai pengukuran instrumentasi dalam satu paket kode terbuka yang mudah direproduksi.
+
+\subsection{Kontribusi}
+Kontribusi tulisan ini adalah (i) turunan analitis tertutup debit terhadap bukaan untuk dua jenis keran dalam satu bentuk persamaan, (ii) implementasi terbuka berbasis terminal lengkap dengan validasi batas fisik dan \textit{unit test}, dan (iii) studi parametrik terpisah atas jenis katup, diameter keran, ketinggian tandon, bilangan Reynolds, waktu pengosongan, dan rasio diameter.
+
+\section{Asumsi dan Metodologi}
+\subsection{Asumsi Sistem dan Skema Fisik}
+Skema sistem tandon gravitasi, pipa distribusi, dan keran keluaran beserta titik acuan evaluasi energi ditunjukkan pada Gambar~\ref{fig:skema}. Fluida kerja dimodelkan sebagai fluida Newtonian, homogen, dan tak termampatkan dengan massa jenis $\rho$ dan viskositas kinematik $\nu$ konstan di bawah percepatan gravitasi $g$. Tiga asumsi idealisasi digunakan:
+\begin{enumerate}
+\item Aliran quasi-steady saat mengevaluasi debit sesaat, dengan luas penampang tandon jauh lebih besar daripada luas pipa sehingga $v_1\approx 0$.
+\item Permukaan bebas tandon (Titik 1) dan mulut keran (Titik 2) sama-sama terbuka ke atmosfer ($P_1=P_2=P_{\mathrm{atm}}$).
+\item Tegangan permukaan, kavitasi lokal, dan transien tekanan (\textit{water hammer}) diabaikan.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\figorbox{fig_skema_sistem.png}{\columnwidth}{[Diagram skematik sistem tandon gravitasi]}
+\caption{Diagram skematik sistem tandon gravitasi, pipa utama ($d, L, f$), keran ($d_k, p$), titik acuan energi (1) dan (2), serta definisi elevasi $h$, $h_{\mathrm{air}}$, dan $h_{\mathrm{total}}$ terhadap datum mulut keran ($z_2=0$).}
+\label{fig:skema}
+\end{figure}
+
+\subsection{Definisi Variabel}
+Variabel yang dapat dimasukkan pengguna pada program disajikan pada Tabel~\ref{tab:var}.
+
+\begin{table}[htbp]
+\caption{Variabel Simbolik Sistem yang Dimodelkan}
+\label{tab:var}
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llll}
+\toprule
+Besaran Fisik & Simbol & Satuan Input & Satuan SI\\
+\midrule
+Diameter dalam pipa utama & $d$ & cm & m\\
+Panjang total pipa distribusi & $L$ & m & m\\
+Faktor gesekan Darcy & $f$ & -- & --\\
+Diameter nominal keran & $d_k$ & cm & m\\
+Ketinggian dasar tandon terhadap keran & $h$ & m & m\\
+Volume air dalam tandon & $V$ & L & m$^3$\\
+Tinggi kolom air awal & $h_{\mathrm{air}}$ & m & m\\
+Tinggi total kolom hidraulik & $h_{\mathrm{total}}$ & m & m\\
+Persentase bukaan keran & $p$ & \% & $\phi$\\
+Hambatan katup bukaan penuh & $K_{\min}$ & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tabel~\ref{tab:var} menunjukkan bahwa seluruh masukan pengguna memakai satuan praktis (cm, m, L, dan \%) yang dikonversi ke Sistem Internasional di dalam program. Tujuh besaran pertama ($d$, $L$, $f$, $d_k$, $h$, $V$, $h_{\mathrm{air}}$) dimasukkan langsung, sedangkan $p$ diubah menjadi fraksi $\phi=p/100$ dan $K_{\min}$ ditentukan oleh jenis katup yang dipilih. Besaran $h_{\mathrm{total}}$ bukan masukan, melainkan turunan $h+h_{\mathrm{air}}$ yang dipakai pada persamaan energi.
+
+\subsection{Alur Metodologi}
+Penelitian dilakukan dalam empat langkah: (1) menurunkan model matematis dari hukum dasar, (2) memetakan setiap persamaan ke fungsi Python, (3) menjalankan program dengan nilai masukan uji fiktif, dan (4) memverifikasi keluaran program terhadap hitungan manual persamaan akhir serta mengamati pengaruh setiap parameter secara terpisah. Karena nilai masukan fiktif, langkah (4) merupakan verifikasi kode (\textit{verification}) dan bukan validasi terhadap data eksperimen.
+
+\section{Penurunan Persamaan}
+\subsection{Normalisasi Satuan dan Geometri Penampang}
+Seluruh masukan praktis dinormalisasi ke Sistem Internasional:
+\begin{equation}
+d_m=\frac{d}{100},\quad d_{k,m}=\frac{d_k}{100},\quad \phi=\frac{p}{100}\ (0\le\phi\le1)
+\end{equation}
+dengan luas penampang pipa utama dan mulut keran
+\begin{equation}
+A_p=\frac{\pi}{4}d_m^2,\qquad A_k=\frac{\pi}{4}d_{k,m}^2 .
+\end{equation}
+
+\subsection{Hukum Kekekalan Massa}
+Pada aliran tunak fluida tak termampatkan tanpa kebocoran, debit volumetrik di pipa utama sama dengan debit di mulut keran:
+\begin{equation}
+Q=A_pv_p=A_kv_k\;\Rightarrow\;v_p=\frac{A_k}{A_p}v_k=\left(\frac{d_k}{d}\right)^{2}v_k
+\end{equation}
+dengan $v_p$ kecepatan rata-rata di pipa utama dan $v_k$ kecepatan pancaran keluar keran.
+
+\subsection{Hukum Kekekalan Energi Mekanik}
+Titik 1 berada pada permukaan air tandon ($z_1=h_{\mathrm{total}}$) dan titik 2 pada mulut keran ($z_2=0$). Persamaan Bernoulli termodifikasi \cite{white}:
+\begin{equation}
+\frac{P_1}{\rho g}+\frac{v_1^2}{2g}+z_1=\frac{P_2}{\rho g}+\frac{v_2^2}{2g}+z_2+h_{L,\mathrm{pipa}}+h_{L,\mathrm{keran}}
+\end{equation}
+Dengan $P_1=P_2=P_{\mathrm{atm}}$, $v_1\approx0$, dan $v_2=v_k$:
+\begin{equation}
+h_{\mathrm{total}}=\frac{v_k^2}{2g}+h_{L,\mathrm{pipa}}+h_{L,\mathrm{keran}}
+\end{equation}
+dengan $h_{\mathrm{total}}=h+h_{\mathrm{air}}$ bila tinggi kolom air di dalam tandon ikut diperhitungkan, dan $h_{\mathrm{total}}=h$ bila tidak.
+
+\subsection{Darcy-Weisbach dan Koefisien Hambatan Katup}
+Rugi mayor pipa lurus sepanjang $L$ dengan substitusi kontinuitas:
+\begin{equation}
+h_{L,\mathrm{pipa}}=f\frac{L}{d_m}\frac{v_p^2}{2g}=f\frac{L}{d_m}\left(\frac{d_k}{d}\right)^{4}\frac{v_k^2}{2g}
+\end{equation}
+Rugi minor katup dinyatakan dengan koefisien hambatan $K_L(\phi)$ \cite{crane}:
+\begin{equation}
+h_{L,\mathrm{keran}}=K_L(\phi)\frac{v_k^2}{2g},\qquad K_L(\phi)=\frac{K_{\min}}{[C(\phi)]^2}
+\end{equation}
+Fungsi karakteristik bukaan $C(\phi)\in[0,1]$ membedakan kedua keran: keran putar ulir (linear) memakai $C(\phi)=\phi$ dan keran engkol (\textit{quick-opening}) memakai $C(\phi)=\sqrt{\phi}$ \cite{emerson}. Nilai $K_{\min}=2{,}5$ untuk keran ulir dan $K_{\min}=0{,}2$ untuk keran engkol mengacu pada rentang koefisien rugi minor katup bukaan penuh pada literatur perpipaan \cite{crane,munson} dan dipilih sebagai parameter model uji yang dapat dikalibrasi ulang terhadap karakteristik katup nyata.
+
+\subsection{Debit Akhir dan Bilangan Reynolds}
+Substitusi ke persamaan energi memberikan
+\begin{equation}
+h_{\mathrm{total}}=\frac{v_k^2}{2g}\left[1+f\frac{L}{d_m}\left(\frac{d_k}{d}\right)^{4}+\frac{K_{\min}}{[C(\phi)]^2}\right]
+\end{equation}
+sehingga
+\begin{equation}
+v_k(\phi)=\sqrt{\frac{2gh_{\mathrm{total}}}{1+f\frac{L}{d_m}\left(\frac{d_k}{d}\right)^{4}+\frac{K_{\min}}{[C(\phi)]^2}}}
+\end{equation}
+Debit volumetrik untuk $p>0\%$ adalah
+\begin{equation}
+Q(p)=\frac{\pi}{4}\left(\frac{d_k}{100}\right)^{2}\sqrt{\frac{2gh_{\mathrm{total}}}{1+f\frac{100L}{d}\left(\frac{d_k}{d}\right)^{4}+\frac{K_{\min}}{[C(p/100)]^2}}}
+\label{eq:Q}
+\end{equation}
+dengan syarat batas $Q(0)=0$ untuk menghindari pembagian nol. Debit dalam m$^3$/s dikonversi ke L/menit dengan faktor $60\,000$. Rezim aliran pipa utama ditentukan oleh bilangan Reynolds
+\begin{equation}
+Re_p=\frac{v_pd_m}{\nu}
+\end{equation}
+yaitu laminar ($Re_p<2300$), transisi ($2300\le Re_p\le4000$), atau turbulen ($Re_p>4000$) \cite{cengel}.
+
+\subsection{Waktu Pengosongan Tandon}
+Untuk head total konstan, waktu pengurasan volume $V_{\mathrm{m^3}}=V/1000$ pada bukaan $p$ adalah
+\begin{equation}
+t_{\mathrm{tunak}}(p)=\frac{V_{\mathrm{m^3}}}{Q(p)}
+\end{equation}
+Bila tinggi kolom air awal $h_{\mathrm{air}}>0$ diketahui, luas penampang tandon seragam adalah $A_{\mathrm{tandon}}=V_{\mathrm{m^3}}/h_{\mathrm{air}}$ dan kekekalan massa pada volume atur tangki memberikan
+\begin{equation}
+A_{\mathrm{tandon}}\frac{dh_{\mathrm{level}}}{dt}=-k_{\mathrm{sys}}\sqrt{h+h_{\mathrm{level}}}
+\end{equation}
+dengan $k_{\mathrm{sys}}=A_k\sqrt{2g/[1+f\frac{100L}{d}(d_k/d)^4+K_L(\phi)]}$. Integrasi dari $h_{\mathrm{level}}=h_{\mathrm{air}}$ ke $0$ (generalisasi hukum Torricelli) menghasilkan
+\begin{equation}
+t_{\mathrm{dinamis}}(p)=\frac{2A_{\mathrm{tandon}}}{k_{\mathrm{sys}}}\left(\sqrt{h+h_{\mathrm{air}}}-\sqrt{h}\right)
+\end{equation}
+Rasio $t_{\mathrm{dinamis}}/t_{\mathrm{tunak}}$ pada $h_{\mathrm{total}}=h+h_{\mathrm{air}}$ hanya bergantung pada $h$ dan $h_{\mathrm{air}}$, tidak pada jenis keran.
+
+\section{Implementasi Program Python}
+\subsection{Cara Membaca Penelusuran Kode}
+Bagian ini menelusuri berkas \texttt{simulasi\_kran.py} baris demi baris dan hanya membahas persamaan yang benar-benar dieksekusi oleh kode, yaitu Pers.~(1)--(3), (5)--(7), dan (9)--(14). Potongan kode ditampilkan berurutan tanpa baris yang dilewati, dan nomor di sebelah kiri sama dengan nomor baris pada berkas. Berkas ini hanya memuat komentar yang diperlukan; penjelasan utama ada pada teks ini. Pers.~(4), (8), dan (13) adalah tahap perantara penurunan sehingga tidak muncul sebagai pernyataan tersendiri; yang dieksekusi adalah hasil akhirnya.
+
+\subsection{Konstanta Fisik (Baris 20--23)}
+\codeblock{20}{23}
+Baris 20 mendefinisikan $g=9{,}81$ m/s$^2$ yang dipakai pada Pers.~(9), (13), dan (14). Baris 21 mendefinisikan $\rho=998{,}2$ kg/m$^3$, tetapi konstanta ini tidak dirujuk oleh fungsi perhitungan mana pun, karena $\rho$ saling meniadakan ketika persamaan dinyatakan sebagai debit volumetrik pada Pers.~(3). Baris 22 menetapkan $\nu=1{,}004\times10^{-6}$ m$^2$/s untuk Pers.~(11). Baris 23 menetapkan faktor konversi $60\,000$, yaitu 1000 L per m$^3$ dikali 60 detik per menit, untuk Pers.~(10).
+
+\subsection{Geometri Penampang (Baris 58--76)}
+\codeblock{58}{76}
+Baris 58--60 membentuk properti \texttt{d\_pipa\_m} sebagai $d_m=d/100$ dari Pers.~(1), dan baris 62--64 melakukan hal yang sama untuk \texttt{d\_kran\_m}, yaitu $d_{k,m}=d_k/100$. Baris 66--68 menghitung $A_p=\frac{\pi}{4}d_m^2$ dari Pers.~(2). Properti ini tidak dipakai pada perhitungan debit, melainkan hanya pada ringkasan rumus di terminal, karena kecepatan di pipa utama diperoleh dari rasio diameter. Baris 70--72 menghitung $A_k=\frac{\pi}{4}d_{k,m}^2$ yang dipakai pada $Q=A_kv_k$ (baris 206). Baris 74--76 menghitung rasio $d_k/d$ dari dua diameter dalam sentimeter; karena satuannya sama, konversi ke meter tidak diperlukan. Rasio ini muncul pada $v_p=(d_k/d)^2v_k$ (baris 204) dan pada suku rugi pipa.
+
+\subsection{Rugi Gesekan Pipa dan Head Total (Baris 78--94)}
+\codeblock{78}{94}
+Baris 79--85 membentuk suku tak berdimensi rugi gesekan pipa dari Pers.~(6). Docstring pada baris 80 menuliskan bentuk $f(100L/d)(d_k/d)^4$, yang setara dengan kode karena $d_m=d/100$ dan merupakan bentuk yang muncul pada Pers.~(10). Baris 82 mengambil faktor gesekan $f$, baris 83 mengalikannya dengan $L/d_m$, dan baris 84 dengan $(d_k/d)^4$. Baris 87--90 menghitung $h_{\mathrm{total}}=h+h_{\mathrm{air}}$ dari Pers.~(5). Nilainya sama dengan $h$ bila \texttt{tinggi\_air\_tandon\_m} bernilai nol, yang merupakan nilai bawaan pada baris 38. Baris 92--94 mengubah volume dari liter ke meter kubik, $V_{\mathrm{m^3}}=V/1000$, yang dipakai pada model pengosongan dinamis.
+
+\subsection{Karakteristik Katup (Baris 105--138)}
+\codeblock{105}{138}
+Baris 105--117 memuat fungsi karakteristik bukaan $C(\phi)$ dari Pers.~(7). Baris 111--112 mengembalikan $C=0$ bila $\phi\le0$, dan baris 113--114 mengembalikan $C=1$ bila $\phi\ge1$, sehingga $C$ selalu berada di dalam $[0,1]$. Baris 115--116 menerapkan keran putar ulir dengan $C=\phi$, sedangkan baris 117 menerapkan keran engkol dengan $C=\sqrt{\phi}$. Baris 119--124 menghitung koefisien hambatan $K_L(\phi)=K_{\min}/[C(\phi)]^2$ (ditulis \texttt{koefisien\_hambatan}, dan docstring-nya menyebutnya $K_v$). Baris 121 memanggil $C(\phi)$; baris 122--123 mengembalikan tak hingga bila $C\le0$, sehingga katup tertutup tidak menimbulkan pembagian nol; baris 124 menghitung $K_{\min}/C^2$. Baris 127--138 mendefinisikan dua preset: $K_{\min}=2{,}5$ untuk keran ulir (baris 131) dan $K_{\min}=0{,}2$ untuk keran engkol (baris 136).
+
+\subsection{Klasifikasi Bilangan Reynolds (Baris 159--166)}
+\codeblock{159}{166}
+Baris 161 mengembalikan label ``Diam'' bila $Re=0$. Baris 162--163 menetapkan laminar bila $Re<2300$, baris 164--165 menetapkan transisi bila $2300\le Re\le4000$, dan baris 166 menetapkan turbulen bila $Re>4000$. Fungsi ini dipanggil pada baris 210.
+
+\subsection{Syarat Batas Katup Tertutup (Baris 178--195)}
+\codeblock{178}{195}
+Baris 178 membatasi persentase bukaan ke rentang 0--100\% dan baris 179 mengubahnya menjadi fraksi $\phi=p/100$ dari Pers.~(1). Baris 181 memeriksa apakah $\phi\le0$, yaitu katup tertutup penuh. Baris 182--195 mengembalikan seluruh keluaran bernilai nol: $C=0$ (baris 185), $K_L=\infty$ (baris 186), $v_k=v_p=0$ (baris 187--188), $Q=0$ dalam m$^3$/s dan L/menit (baris 189--190), $Re=0$ dengan label ``Diam'' (baris 191--192), waktu tunak tak hingga (baris 193), dan waktu dinamis tak hingga bila $h_{\mathrm{air}}>0$ atau \texttt{None} bila tidak (baris 194). Ini adalah syarat batas diskrit $Q(0)=0$ pada Pers.~(10).
+
+\subsection{Kecepatan dan Debit (Baris 197--207)}
+\codeblock{197}{207}
+Baris 197 menghitung $C(\phi)$ dan baris 198 menghitung $K_L(\phi)$ dari Pers.~(7). Baris 199 menjumlahkan penyebut $1+f\frac{L}{d_m}(d_k/d)^4+K_L(\phi)$ dari angka 1 (energi kinetik keluar), suku rugi pipa, dan hambatan katup; penyebut inilah yang berada di dalam akar pada Pers.~(9). Baris 201 mengambil $h_{\mathrm{total}}$, dan baris 202 menghitung $v_k=\sqrt{2gh_{\mathrm{total}}/\text{penyebut}}$ dari Pers.~(9). Baris 204 menerapkan kontinuitas Pers.~(3), yaitu $v_p=(d_k/d)^2v_k$. Baris 206 menghitung $Q=A_kv_k$ dalam m$^3$/s, dan baris 207 mengalikannya dengan $60\,000$ untuk memperoleh L/menit.
+
+\subsection{Bilangan Reynolds dan Waktu Pengosongan Tunak (Baris 209--215)}
+\codeblock{209}{215}
+Baris 209 menghitung $Re_p=v_pd_m/\nu$ dari Pers.~(11), dengan $d_m$ dari baris 60 dan $\nu$ dari baris 22. Baris 210 menentukan rezim aliran melalui fungsi pada baris 159--166. Baris 212--215 menghitung $t_{\mathrm{tunak}}=V/Q$ dari Pers.~(12). Bila $V=0$ hasilnya nol (baris 213). Bila tidak, $V$ dalam liter dibagi $Q$ dalam L/menit sehingga hasilnya langsung dalam menit (baris 215).
+
+\subsection{Waktu Pengosongan Dinamis (Baris 217--228)}
+\codeblock{217}{228}
+Baris 217 memberi nilai awal \texttt{None} pada waktu dinamis. Baris 218 hanya menghitungnya bila $h_{\mathrm{air}}>0$, dan baris 219--220 mengembalikan nol bila volume nol. Baris 222 menghitung $A_{\mathrm{tandon}}=V_{\mathrm{m^3}}/h_{\mathrm{air}}$ dari Pers.~(13) untuk penampang tandon yang seragam. Baris 223 menghitung $k_{\mathrm{sys}}=A_k\sqrt{2g/\text{penyebut}}$ dengan penyebut yang sama dengan baris 199. Baris 224--227 menghitung $t=\frac{2A_{\mathrm{tandon}}}{k_{\mathrm{sys}}}\left(\sqrt{h+h_{\mathrm{air}}}-\sqrt{h}\right)$ dalam detik dari Pers.~(14), dan baris 228 membaginya dengan 60 menjadi menit. Pers.~(13) tidak diselesaikan secara numerik; yang dikodekan adalah hasil integrasinya.
+
+\subsection{Sapuan Bukaan dan Catatan Implementasi}
+\codeblock{246}{253}
+Fungsi \texttt{sapuan\_parameter} (baris 246--253) membuat 201 titik bukaan dari 0 sampai 100\% dengan \texttt{numpy.linspace} (baris 252), lalu memanggil \texttt{hitung\_aliran\_pada\_bukaan} pada setiap titik (baris 253). Dengan demikian Tabel~\ref{tab:hasil} dan Gambar~\ref{fig:katup}--\ref{fig:rasio} dihasilkan dari persamaan yang sama.
+
+Ada tiga catatan penting. Pertama, baris 90 membuat $h_{\mathrm{total}}=h+h_{\mathrm{air}}$ menjadi head yang dipakai untuk $v_k$ dan $Q$ pada baris 201--207. Karena itu, bila $h_{\mathrm{air}}>0$, $Q(p)$ dan $t_{\mathrm{tunak}}$ memakai head tersebut, sedangkan model dinamis (baris 222--227) memakai $h$ dan $h+h_{\mathrm{air}}$ secara terpisah. Tabel~\ref{tab:hasil} dihitung dengan $h_{\mathrm{air}}=0$, yaitu nilai bawaan pada baris 38 dan pada masukan terminal baris 467--471. Kedua, model dinamis hanya dihitung bila $h_{\mathrm{air}}>0$ (baris 218); selain itu nilainya \texttt{None}. Ketiga, pembagian dengan nol dicegah oleh syarat batas $Q(0)=0$ (baris 181--195) dan oleh penanganan $C\le0$ pada baris 122--123.
+
+\subsection{Mekanisme Masukan pada Terminal}
+Program dijalankan dengan perintah \texttt{python simulasi\_kran.py} dan meminta pengguna memasukkan variabel instalasi satu per satu. Selain mode interaktif, skrip menyediakan mode baris perintah \texttt{-{}-non-interaktif}, validasi batas fisik, perhitungan serentak model tunak dan dinamis, sapuan 201 titik dengan NumPy untuk ekspor berkas \texttt{.dat} dan grafik \texttt{.png}, serta rangkaian \textit{unit test}. Contoh satu sesi interaktif ditunjukkan pada Gambar~\ref{fig:terminal}.
+
+\begin{figure}[htbp]
+\centering
+\figorbox{Screenshot 2026-12-14 123224.png}{\columnwidth}{[Sesi terminal PowerShell]}
+\caption{Sesi antarmuka terminal PowerShell yang memperlihatkan pengisian variabel sistem dan tabel keluaran debit 0--100\%.}
+\label{fig:terminal}
+\end{figure}
+
+Pada Gambar~\ref{fig:terminal}, program menampilkan sebelas isian bernomor, masing-masing dengan nilai bawaan dalam tanda kurung siku sehingga pengguna cukup menekan Enter untuk memakainya. Sesi tersebut memakai nilai uji (pipa 2,54 cm, $L=6$ m, $f=0{,}02$, keran 1,27 cm, $h=3$ m, $V=500$ L, $h_{\mathrm{air}}=0$), memilih opsi 3 untuk membandingkan keran ulir dan engkol sekaligus, dan menetapkan interval tabel 20\%. Keluarannya berupa dua tabel yang masing-masing memuat bukaan, $K_L$, $v_k$, debit dalam m$^3$/s dan L/menit, $Re_p$, serta estimasi waktu habis. Ringkasan bukaan 100\% memperlihatkan keran ulir menghasilkan 29,93 L/menit ($v_k=3{,}94$ m/s, $v_p=0{,}98$ m/s, $Re_p=24\,907$) dan keran engkol 47,69 L/menit ($v_k=6{,}27$ m/s, $v_p=1{,}57$ m/s, $Re_p=39\,682$), keduanya berada di rezim turbulen. Dengan $h_{\mathrm{air}}=0$, waktu habis tandon 500 L pada bukaan penuh adalah sekitar 16,70 menit untuk ulir dan 10,49 menit untuk engkol.
+
+Urutan dan bentuk isian tersebut dirangkum pada Tabel~\ref{tab:input}.
+
+\begin{table}[htbp]
+\caption{Daftar Variabel Masukan pada Terminal}
+\label{tab:input}
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{clc}
+\toprule
+Urutan & Parameter yang Dimasukkan & Bentuk Masukan\\
+\midrule
+1 & Diameter dalam pipa utama ($d$) & Angka (cm)\\
+2 & Panjang total pipa distribusi ($L$) & Angka (m)\\
+3 & Faktor gesekan Darcy ($f$) & Tak berdimensi\\
+4 & Diameter nominal keran ($d_k$) & Angka (cm)\\
+5 & Ketinggian elevasi tandon ($h$) & Angka (m)\\
+6 & Volume air di dalam tandon ($V$) & Angka (L)\\
+7 & Tinggi kolom air tandon ($h_{\mathrm{air}}$) & Angka (m, opsional)\\
+8 & Mekanisme katup keran & Pilihan (1/2/3)\\
+9 & Interval persentase bukaan tabel & Bilangan bulat (\%)\\
+10--11 & Ekspor data \texttt{.dat} dan grafik \texttt{.png} & Konfirmasi (y/N)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tabel~\ref{tab:input} menunjukkan bahwa tujuh isian pertama adalah besaran fisik pada Tabel~\ref{tab:var} dengan satuan praktis yang sama, dan hanya isian ketujuh ($h_{\mathrm{air}}$) yang bersifat opsional: bila dibiarkan nol, model dinamis tidak dihitung (baris 218). Isian kedelapan memilih mekanisme katup (ulir, engkol, atau keduanya), isian kesembilan menentukan kerapatan baris tabel bukaan, dan isian kesepuluh serta kesebelas hanya mengatur ekspor berkas sehingga tidak memengaruhi hasil hitungan.
+
+\subsection{Verifikasi Kode dengan Unit Test}
+Berkas \texttt{test\_simulasi\_kran.py} memuat sepuluh \textit{unit test} yang diringkas pada Tabel~\ref{tab:uji-unit}. Pengujian ini merupakan verifikasi implementasi terhadap model, bukan validasi model terhadap data eksperimen.
+
+\begin{table}[htbp]
+\caption{Unit Test dan Kriteria Lulus}
+\label{tab:uji-unit}
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.5cm}p{3.4cm}p{4.2cm}}
+\toprule
+No. & Skenario uji & Kriteria lulus\\
+\midrule
+T1 & $p=0\%$, kedua jenis katup & $Q$, $v_k$, $v_p$ tepat nol, $K_L=\infty$\\
+T2 & ulir, $p=50\%$ ($K_L=10$), dibanding hitungan manual Pers.~(9)--(10) & $K_L$ dan $v_k$ sama hingga 9 desimal, $Q$ hingga 12 desimal\\
+T3 & $p=10,25,50,75,100\%$ & $Q_{\mathrm{engkol}}>Q_{\mathrm{ulir}}$ pada setiap $p$\\
+T4 & sapuan 101 titik, kedua katup & $Q$ tidak menurun terhadap $p$\\
+T5 & $h_{\mathrm{air}}=10^{-4}$ m, engkol, $p=100\%$ & $t_{\mathrm{dinamis}}\approx t_{\mathrm{tunak}}$ hingga 3 desimal\\
+T6 & $h_{\mathrm{air}}=1$ m, ulir, $p=100\%$ & $t_{\mathrm{dinamis}}>t_{\mathrm{tunak}}$\\
+T7 & ekspor 201 titik ke \texttt{.dat} & berkas berisi tepat 201 baris data\\
+T8 & solver RK4 (\texttt{dt=1 s}) vs analitis Pers.~(14) & galat relatif $<10^{-5}$ untuk kedua katup\\
+T9 & 5 kasus input tak fisis ($d\le0$, $L<0$, dll.) & memicu \texttt{ValueError} pada \texttt{validasi()}\\
+T10 & model $f(Re_p)$ laminar dan Haaland \cite{haaland} & $f_{\mathrm{lam}}=64/Re_p$ untuk $Re_p<2300$; nilai $f$ konsisten pada $Re_p>4000$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pada Tabel~\ref{tab:uji-unit}, T1 (\texttt{test\_\allowbreak syarat\_\allowbreak batas\_\allowbreak nol\_\allowbreak persen}) memeriksa syarat batas $Q(0)=0$ pada baris 181--195. T2 (\texttt{test\_\allowbreak rumus\_\allowbreak analitis\_\allowbreak bukaan\_\allowbreak penuh\_\allowbreak dan\_\allowbreak parsial}) membandingkan keluaran fungsi dengan hitungan manual Pers.~(9)--(10) pada keran ulir dengan $C(0{,}5)=0{,}5$ sehingga $K_L=2{,}5/0{,}5^2=10$. T3 (\texttt{test\_\allowbreak quick\_\allowbreak opening\_\allowbreak lebih\_\allowbreak besar\_\allowbreak pada\_\allowbreak bukaan\_\allowbreak rendah}) dan T4 (\texttt{test\_\allowbreak monotonisitas\_\allowbreak debit}) memeriksa sifat kualitatif model. T5 dan T6 memverifikasi sifat asimtotik dan fisis waktu pengosongan dinamis, sedangkan T7 memeriksa ekspor berkas \texttt{.dat}. Uji tambahan T8--T10 memverifikasi integrasi numerik Runge-Kutta orde empat (RK4), penolakan parameter fisik negatif/nol, dan konsistensi model faktor gesekan Haaland \cite{haaland}.
+
+\subsection{Pembanding Numerik, Analisis Galat, dan Batas Validasi}
+Untuk menguji ketepatan solusi analitis pengosongan tandon Pers.~(14), persamaan diferensial Pers.~(13) diintegrasikan ulang secara numerik menggunakan metode Euler orde-1 dan metode Runge-Kutta orde-4 (\texttt{simulasi\_\allowbreak pengosongan\_\allowbreak rk4}) pada skenario $V=500$ L, $h=3{,}0$ m, $h_{\mathrm{air}}=1{,}0$ m, $d_k=1{,}27$ cm, dan $p=100\%$. Hasil pembandingan pada beberapa langkah waktu $\Delta t$ dirangkum pada Tabel~\ref{tab:verifikasi-rk4} dan Gambar~\ref{fig:verifikasi}(a).
+
+\begin{table}[htbp]
+\caption{Pembanding Galat Numerik Waktu Pengosongan ($p=100\%$)}
+\label{tab:verifikasi-rk4}
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+Katup / $\Delta t$ & Analitis (mnt) & RK4 (mnt) & Galat Abs. (s) & Galat Rel. (\%)\\
+\midrule
+Ulir ($\Delta t=10$ s) & 15,505152 & 15,505152 & $4{,}45\times10^{-10}$ & $4{,}78\times10^{-11}$\\
+Ulir ($\Delta t=1$ s) & 15,505152 & 15,505152 & $2{,}10\times10^{-11}$ & $2{,}26\times10^{-12}$\\
+Engkol ($\Delta t=10$ s) & 9,732289 & 9,732289 & $2{,}63\times10^{-10}$ & $4{,}50\times10^{-11}$\\
+Engkol ($\Delta t=1$ s) & 9,732289 & 9,732289 & $2{,}03\times10^{-10}$ & $3{,}48\times10^{-11}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\figorbox{fig_verifikasi_galat.png}{\columnwidth}{[Grafik verifikasi galat numerik RK4 dan deviasi Haaland]}
+\caption{(a) Galat relatif metode Euler orde-1 dan RK4 terhadap solusi analitis Pers.~(14) pada variasi $\Delta t$; (b) deviasi relatif debit akibat asumsi $f=0{,}02$ konstan dibandingkan model $f(Re_p)$ Haaland/laminar.}
+\label{fig:verifikasi}
+\end{figure}
+
+Tabel~\ref{tab:verifikasi-rk4} memperlihatkan bahwa metode RK4 cocok dengan solusi analitis hingga batas presisi mesin ($<5\times10^{-11}\%$ pada $\Delta t\le10$ s) karena evolusi ketinggian $h_{\mathrm{level}}(t)$ merupakan fungsi kuadratik terhadap waktu, sedangkan metode Euler orde-1 mengalami galat $O(\Delta t)$ hingga hampir $1\%$ pada $\Delta t=60$ s. Sementara itu, Gambar~\ref{fig:verifikasi}(b) mengevaluasi batas validasi asumsi faktor gesekan tetap $f=0{,}02$ terhadap perhitungan iteratif $f(Re_p)$ berbasis rumus laminar $64/Re_p$ ($Re_p<2300$) dan Haaland \cite{haaland} ($\epsilon=1{,}5\times10^{-6}$ m untuk pipa PVC). Pada konfigurasi acuan $L=6$ m, deviasi debit seluruhnya berada dalam rentang $-0{,}55\%$ hingga $+1{,}01\%$ pada $p=2\text{--}100\%$. Menariknya, meskipun pada $p=2\%$ keran ulir $1/2$ inci memasuki rezim laminar ($Re_p=614$, $f_{\mathrm{lam}}=0{,}1043$), selisih debitnya hanya $+0{,}01\%$ karena koefisien katup $K_L=6250$ mendominasi penyebut Pers.~(10). Dengan demikian, batas validasi asumsi $f$ konstan hanya terlampaui apabila katup terbuka lebar ($K_L$ kecil) pada pipa yang jauh lebih panjang ($L\gg d$) sehingga suku gesekan pipa menjadi dominan.
+
+\section{Simulasi, Hasil, dan Pembahasan}
+\subsection{Nilai Uji dan Konfigurasi Simulasi}
+Model dan kode dijalankan dengan nilai uji pada Tabel~\ref{tab:uji}. \textbf{Seluruh nilai pada tabel ini adalah nilai fiktif yang dipilih untuk menguji bahwa program berjalan dengan baik, bukan hasil pengukuran instalasi nyata.} Oleh karena itu, hasil dibaca sebagai perilaku relatif model (tren, rasio, dan orde besar), bukan sebagai prediksi absolut. Konstanta fisika ditetapkan pada suhu ruang standar ($g=9{,}81$ m/s$^2$, $\rho=998{,}2$ kg/m$^3$, $\nu=1{,}004\times10^{-6}$ m$^2$/s).
+
+\begin{table}[htbp]
+\caption{Nilai Uji Fiktif untuk Simulasi Variabel}
+\label{tab:uji}
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llll}
+\toprule
+Variabel Uji & Simbol & Nilai & Rentang\\
+\midrule
+Diameter dalam pipa utama & $d$ & 2,54 cm (1'') & --\\
+Panjang pipa distribusi & $L$ & 6,0 m & 3--12 m\\
+Faktor gesekan Darcy pipa PVC & $f$ & 0,02 & --\\
+Diameter keran A (1/2 inci) & $d_{k,A}$ & 1,27 cm & --\\
+Diameter keran B (3/4 inci) & $d_{k,B}$ & 1,91 cm & --\\
+Ketinggian dasar tandon & $h$ & 3,0 m; 5,0 m & 1--10 m\\
+Volume tandon & $V$ & 500 L & --\\
+Tinggi kolom air & $h_{\mathrm{air}}$ & 1,0 m & --\\
+$K_{\min}$ keran ulir (linear) & $K_{\min,\mathrm{lin}}$ & 2,5 & --\\
+$K_{\min}$ keran engkol (quick-op.) & $K_{\min,\mathrm{qo}}$ & 0,2 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Pada Tabel~\ref{tab:uji}, kolom ``Nilai'' adalah konfigurasi acuan, sedangkan kolom ``Rentang'' adalah batas sapuan: panjang pipa 3--12 m dipakai pada Gambar~\ref{fig:rasio} dan ketinggian 1--10 m pada Gambar~\ref{fig:sens}. Dua diameter keran (1/2 dan 3/4 inci) dan dua nilai $K_{\min}$ (2,5 untuk ulir dan 0,2 untuk engkol) membentuk empat konfigurasi keran yang dibandingkan. Nilai $V=500$ L dan $h_{\mathrm{air}}=1{,}0$ m hanya dipakai pada simulasi waktu pengosongan (Gambar~\ref{fig:waktu}); seluruh simulasi debit lain memakai $h_{\mathrm{air}}=0$ sehingga $h_{\mathrm{total}}=h$.
+
+\subsection{Ringkasan Hasil Numerik}
+Keluaran debit pada empat bukaan acuan untuk enam skenario dirangkum pada Tabel~\ref{tab:hasil}.
+
+\begin{table}[htbp]
+\caption{Ringkasan Hasil Simulasi Debit $Q$ (L/menit)}
+\label{tab:hasil}
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Skenario Simulasi & 10\% & 25\% & 50\% & 100\%\\
+\midrule
+Ulir 1/2'' ($h=3$ m) & 3,68 & 9,07 & 17,35 & 29,93\\
+Engkol 1/2'' ($h=3$ m) & 32,12 & 40,28 & 44,79 & 47,69\\
+Ulir 3/4'' ($h=3$ m) & 8,30 & 20,23 & 37,29 & 58,92\\
+Engkol 3/4'' ($h=3$ m) & 62,10 & 72,49 & 77,31 & 80,11\\
+Ulir 1/2'' ($h=5$ m) & 4,75 & 11,71 & 22,40 & 38,64\\
+Engkol 1/2'' ($h=5$ m) & 41,47 & 52,01 & 57,82 & 61,56\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tabel~\ref{tab:hasil} memperlihatkan tiga pola yang dibahas pada subbagian berikutnya. Pertama, pada bukaan 10\% debit keran engkol 1/2 inci sekitar 8,7 kali debit keran ulir (32,12 terhadap 3,68 L/menit), tetapi pada bukaan 100\% selisihnya hanya sekitar 1,6 kali (47,69 terhadap 29,93 L/menit). Kedua, pembesaran diameter dari 1/2 ke 3/4 inci menaikkan debit penuh kurang dari proporsi luas penampangnya. Ketiga, baris $h=5$ m sama dengan baris $h=3$ m yang dikalikan $\sqrt{5/3}\approx1{,}291$ pada setiap bukaan, misalnya $4{,}75/3{,}68\approx1{,}291$.
+
+\subsection{Perbandingan Jenis Katup}
+Gambar~\ref{fig:katup} memuat empat kurva debit terhadap bukaan keran pada $h=3{,}0$ m: keran engkol 3/4 inci (merah), keran ulir 3/4 inci (biru), keran engkol 1/2 inci (oranye), dan keran ulir 1/2 inci (hijau). Perbandingan jenis katup dibaca dari pasangan berdiameter sama, yaitu oranye terhadap hijau untuk 1/2 inci dan merah terhadap biru untuk 3/4 inci.
+
+\begin{figure}[htbp]
+\centering
+\figorbox{fig_katup.png}{\columnwidth}{[Grafik perbandingan jenis katup dan diameter keran]}
+\caption{Debit $Q$ terhadap bukaan keran pada $h=3{,}0$ m untuk dua jenis keran (engkol dan putar ulir) dan dua diameter (1/2 dan 3/4 inci).}
+\label{fig:katup}
+\end{figure}
+
+Pada pasangan 1/2 inci, keran engkol menunjukkan lonjakan debit sangat curam sejak awal bukaan. Pada bukaan 10\%, debitnya 32,12 L/menit (67,3\% dari maksimum), naik menjadi 40,28 L/menit (84,5\%) pada 25\%, lalu mendatar menuju 47,69 L/menit pada 100\%. Saturasi ini terjadi karena $C(\phi)=\sqrt{\phi}$ dan $K_{\min}=0{,}2$ menurunkan hambatan katup dengan cepat sehingga suku rugi pipa dan energi kinetik keluar segera mendominasi penyebut Persamaan~(\ref{eq:Q}). Keran putar ulir tumbuh lebih bertahap: 3,68; 9,07; 17,35; dan 29,93 L/menit pada bukaan 10\%, 25\%, 50\%, dan 100\%. Karena $K_L(\phi)=2{,}5/\phi^2$ besar pada bukaan kecil hingga menengah, kurva ulir lebih landai dan memberi kendali laju alir yang lebih halus, walaupun kurvanya cekung sehingga tidak persis linear.
+
+\subsection{Variasi Diameter Keran}
+Pengaruh diameter masih dibaca dari Gambar~\ref{fig:katup}, kali ini dari pasangan berjenis sama: merah terhadap oranye untuk engkol dan biru terhadap hijau untuk ulir. Memperbesar diameter keran dari 1/2 inci (1,27 cm) ke 3/4 inci (1,91 cm) menaikkan $A_k$ sebesar 2,26 kali, tetapi debit maksimum keran engkol hanya naik dari 47,69 ke 80,11 L/menit (1,68 kali) dan keran ulir dari 29,93 ke 58,92 L/menit (1,97 kali).
+
+Selisih ini berasal dari penyebut Persamaan~(\ref{eq:Q}). Suku rugi pipa naik $(0{,}752/0{,}500)^4\approx5{,}12$ kali, yaitu dari 0,295 ke 1,511 untuk $L=6$ m. Pada keran engkol penyebutnya naik dari 1,495 ke 2,711 (1,81 kali) karena $K_{\min}$ yang kecil membuat suku rugi pipa berperan besar, sedangkan pada keran ulir penyebutnya hanya naik dari 3,795 ke 5,011 (1,32 kali) karena $K_{\min}=2{,}5$ sudah mendominasi. Akibatnya, keran ulir memperoleh manfaat lebih besar dari pelebaran diameter. Mulai bukaan sekitar 66\%, kurva keran ulir 3/4 inci (biru) melampaui keran engkol 1/2 inci (oranye) karena keunggulan luas mulut keran mengimbangi perbedaan $K_{\min}$.
+
+\subsection{Variasi Ketinggian Tandon}
+Gambar~\ref{fig:tinggi} membandingkan $h=3{,}0$ m dan $5{,}0$ m untuk keran 1/2 inci: merah ($h=5{,}0$ m) dan oranye ($h=3{,}0$ m) adalah keran engkol, sedangkan biru ($h=5{,}0$ m) dan hijau ($h=3{,}0$ m) adalah keran ulir.
+
+\begin{figure}[htbp]
+\centering
+\figorbox{fig_tinggi.png}{\columnwidth}{[Grafik variasi ketinggian tandon]}
+\caption{Pengaruh ketinggian tandon ($h=3{,}0$ m dan $5{,}0$ m) pada kurva debit keran 1/2 inci ($d_k=1{,}27$ cm).}
+\label{fig:tinggi}
+\end{figure}
+
+Karena $h$ terpisah dari suku bukaan katup pada Persamaan~(\ref{eq:Q}), kenaikan elevasi dari 3,0 m ke 5,0 m mengalikan seluruh nilai debit dengan faktor konstan $\sqrt{5/3}\approx1{,}291$ pada setiap bukaan, sehingga bentuk kedua pasang kurva serupa dan hanya bergeser ke atas. Debit maksimum engkol naik dari 47,69 ke 61,56 L/menit dan ulir dari 29,93 ke 38,64 L/menit.
+
+\subsection{Sensitivitas Ketinggian Tandon terhadap Debit Maksimum}
+Gambar~\ref{fig:sens} menampilkan debit bukaan penuh $Q_{100\%}$ untuk rentang $h=1$--10 m pada keempat konfigurasi keran.
+
+\begin{figure}[htbp]
+\centering
+\figorbox{fig_sens.png}{\columnwidth}{[Grafik sensitivitas ketinggian tandon terhadap debit maksimum]}
+\caption{Sensitivitas ketinggian tandon $h$ terhadap debit maksimum $Q_{100\%}$ untuk empat konfigurasi keran.}
+\label{fig:sens}
+\end{figure}
+
+Seluruh kurva tumbuh sublinear mengikuti $\sqrt{h}$. Karena $f$ dan $K_L$ tidak bergantung pada $h$, sensitivitas ternormalisasi pada bukaan tetap bernilai konstan, $\partial\ln Q/\partial\ln h=1/2$. Pada keran engkol 1/2 inci, meninggikan tandon tiga kali lipat dari 3 m (47,69 L/menit) ke 9 m (82,60 L/menit) hanya menaikkan debit $\sqrt3\approx1{,}73$ kali. Sebaliknya, mengganti keran 1/2 inci dengan 3/4 inci pada $h=3$ m sudah menghasilkan 80,11 L/menit, hampir sama dengan efek menara setinggi 9 m. Jadi, untuk menaikkan debit penuh pada simulasi ini, memperbesar keran jauh lebih efektif daripada meninggikan tandon.
+
+\subsection{Bilangan Reynolds dan Rezim Aliran}
+Gambar~\ref{fig:reynolds} membandingkan $Re_p$ keempat skenario pada $h=3{,}0$ m terhadap batas laminar (2300) dan turbulen (4000); kedua batas tampak mendekati sumbu horizontal karena skala sumbu vertikal dalam ribuan.
+
+\begin{figure}[htbp]
+\centering
+\figorbox{fig_reynolds.png}{\columnwidth}{[Grafik bilangan Reynolds pipa utama]}
+\caption{Bilangan Reynolds pipa utama $Re_p$ terhadap bukaan keran pada $h=3{,}0$ m, beserta batas laminar (2300) dan turbulen (4000).}
+\label{fig:reynolds}
+\end{figure}
+
+Pada bukaan 10\%, keran ulir 1/2 inci berada di daerah transisi ($Re_p=3061$), sedangkan tiga konfigurasi lain sudah turbulen ($Re_p=6907$ hingga 51\,676); keran engkol 1/2 inci sendiri sudah mencapai 26\,730. Pada bukaan 100\%, seluruh skenario turbulen ($Re_p=24\,907$ hingga 66\,662). Hasil ini konsisten dengan pemilihan nilai uji $f=0{,}02$ untuk pipa halus pada rezim turbulen. Karena $f$ pada program bernilai tetap, pada kondisi transisi nilainya hanya pendekatan, dan penggantian dengan persamaan Colebrook-White atau Haaland menjadi bagian pengembangan lanjutan.
+
+\subsection{Waktu Pengosongan Tunak dan Dinamis}
+Gambar~\ref{fig:waktu} membandingkan waktu pengurasan $V=500$ L ($h=3{,}0$ m, $h_{\mathrm{air}}=1{,}0$ m) antara model dinamis (garis tegas) dan model tunak (garis putus-putus), dengan biru untuk keran ulir dan merah/oranye untuk keran engkol. Karena $h_{\mathrm{air}}>0$, $h_{\mathrm{total}}=h+h_{\mathrm{air}}=4{,}0$ m pada model tunak, sehingga nilainya berbeda dari $V/Q(p)$ yang dihitung dengan $h_{\mathrm{total}}=3{,}0$ m pada Tabel~\ref{tab:hasil}.
+
+\begin{figure}[htbp]
+\centering
+\figorbox{fig_waktu.png}{\columnwidth}{[Grafik waktu pengosongan tunak vs dinamis]}
+\caption{Waktu pengosongan tandon $V=500$ L ($h=3{,}0$ m, $h_{\mathrm{air}}=1{,}0$ m) pada model dinamis (garis tegas) dan model tunak (garis putus-putus).}
+\label{fig:waktu}
+\end{figure}
+
+Untuk keran ulir, bukaan 20\% menghasilkan 59,31 menit (tunak) dan 63,57 menit (dinamis), serta bukaan 100\% menghasilkan 14,47 dan 15,51 menit. Untuk keran engkol, bukaan 20\% menghasilkan 11,25 dan 12,06 menit, serta bukaan 100\% menghasilkan 9,08 dan 9,73 menit. Model dinamis konsisten sekitar 7,2\% lebih lama (rasio 1,0718) karena memperhitungkan penurunan tekanan hidrostatis saat muka air menyusut. Selisih ini bergantung hanya pada $h$ dan $h_{\mathrm{air}}$ sehingga rasionya identik untuk semua bukaan dan jenis keran, sedangkan selisih absolutnya mengecil seiring bertambahnya bukaan karena waktu totalnya ikut memendek.
+
+\subsection{Pengaruh Rasio Diameter terhadap Rugi Gesekan Pipa}
+Gambar~\ref{fig:rasio} memperlihatkan suku rugi $f(L/d_m)(d_k/d)^4$ untuk $L=3$, 6, dan 12 m pada $d=2{,}54$ cm, dengan garis tegak pada rasio keran 1/2 dan 3/4 inci.
+
+\begin{figure}[htbp]
+\centering
+\figorbox{fig_rasio.png}{\columnwidth}{[Grafik suku rugi gesekan pipa vs rasio diameter]}
+\caption{Suku rugi gesekan pipa $f(L/d_m)(d_k/d)^4$ terhadap rasio diameter $d_k/d$ untuk $d=2{,}54$ cm.}
+\label{fig:rasio}
+\end{figure}
+
+Pada rasio 0,50 nilainya 0,295 untuk $L=6$ m; pada rasio 0,752 naik menjadi 1,511; dan saat $d_k/d=1{,}0$ mencapai 4,724 untuk $L=6$ m dan 9,449 untuk $L=12$ m. Suku ini sebanding dengan $L$, sehingga menggandakan panjang pipa menggandakan nilainya pada rasio yang sama. Pertumbuhan pangkat empat ini menunjukkan bahwa pipa utama sebaiknya jauh lebih besar daripada diameter keran agar rugi gesekan tidak mendominasi head yang tersedia.
+
+\subsection{Keterbatasan}
+Penelitian ini memakai nilai masukan fiktif, bentuk $C(\phi)$ dan nilai $K_{\min}$ yang bersifat model uji, faktor gesekan tetap, dan mengabaikan rugi masuk tandon serta sambungan (\textit{fittings}). Karena itu, hasil belum dapat dipakai untuk merancang instalasi nyata tanpa kalibrasi.
+
+\section{Kaitan Instrumentasi, Rantai Pengukuran, dan Batas Ukur}
+Untuk menjembatani model numerik ke implementasi perangkat keras di Teknologi Rekayasa Instrumentasi, Gambar~\ref{fig:rantai} merangkum arsitektur rantai pengukuran lengkap sistem sebagai \textit{soft sensor} laju alir maupun perangkat validasi eksperimental \cite{doebelin,seborg}.
+
+\begin{figure}[htbp]
+\centering
+\figorbox{fig_rantai_pengukuran.png}{\columnwidth}{[Diagram rantai pengukuran instrumentasi dan batas ukur]}
+\caption{Rantai pengukuran instrumentasi untuk \textit{soft sensor} laju alir $\hat{Q}(p,h)$ berbasis sensor level dan posisi katup, dilengkapi jalur kalibrasi \textit{flowmeter} pembanding serta batas ukur.}
+\label{fig:rantai}
+\end{figure}
+
+Secara fungsional, rantai pengukuran terdiri atas empat tahapan \cite{doebelin}: (1) besaran ukur berupa tinggi kolom air $h_{\mathrm{level}}$ ($0\text{--}2$ m) dan posisi sudut/bukaan katup $p$ ($0\text{--}100\%$); (2) elemen perasa primer menggunakan sensor level ultrasonik/tekanan diferensial ($\Delta h\approx\pm5$ mm) dan potensiometer atau \textit{rotary encoder} pada batang katup ($\Delta p\approx\pm1{,}5\%$); (3) pengkondisi sinyal berupa tapis lolos rendah (\textit{low-pass filter}) serta penguat menuju ADC 12-bit (resolusi $\sim0{,}024\%$ skala penuh pada laju pencuplikan 10 Hz); dan (4) unit komputasi yang mengeksekusi Persamaan~(\ref{eq:Q}) untuk menghasilkan estimasi debit $\hat{Q}(p,h)$ sebagai umpan balik kendali PID atau \textit{on-off}.
+
+Analisis perambatan ketidakpastian \cite{doebelin} menunjukkan batas kepekaan \textit{soft sensor} terhadap galat sensor:
+\begin{equation}
+\frac{\Delta Q}{Q}\approx\sqrt{\left(\frac{1}{2}\frac{\Delta h_{\mathrm{total}}}{h_{\mathrm{total}}}\right)^{2}+\left(\left|\frac{\partial\ln Q}{\partial p}\right|\Delta p\right)^{2}}.
+\label{eq:ketidakpastian}
+\end{equation}
+Pada $h=3{,}0$ m dengan $\Delta h=\pm5$ mm, galat sensor level hanya menyumbang $\frac{1}{2}(0{,}005/3{,}0)\approx0{,}083\%$ terhadap $\hat{Q}$. Sebaliknya, ketidakpastian posisi katup $\Delta p=\pm1{,}5\%$ menghasilkan galat estimasi hingga $14{,}90\%$ pada keran ulir di bukaan $p=10\%$ (menurun menjadi $1{,}40\%$ pada $p=80\%$), dibandingkan $4{,}21\%$ pada keran engkol di $p=10\%$ dan $0{,}15\%$ pada $p=80\%$ akibat saturasi kurva. Selain itu, saat validasi dengan \textit{flowmeter} efek Hall, batas ukur bawah (\textit{dead-band}) turbin umumnya berada di sekitar $Q<1$ L/menit, sehingga kalibrasi parameter $K_{\min}$ dan $C(\phi)$ direkomendasikan pada daerah operasi turbulen ($Re_p>4000$, $p\ge10\%$).
+
+Dengan rantai pengukuran tersebut, kajian ini memberi empat kontribusi praktis:
+\begin{itemize}
+\item Menjelaskan secara analitis pergeseran kurva karakteristik terpasang (\textit{installed characteristic}) pada katup kendali akibat rugi gesekan pipa dan otoritas katup \cite{emerson}, sehingga memudahkan pemilihan katup \textit{quick-opening} untuk kendali \textit{on-off} dan katup linear untuk kendali modulasi PID.
+\item Menjadi dasar penyusunan \textit{soft sensor} laju alir tanpa \textit{flowmeter} fisik permanen dengan memanfaatkan bukaan aktuator dan sensor level tandon pada Persamaan~(\ref{eq:Q}) setelah pemetaan sudut aktuator ke $\phi$ dikalibrasi.
+\item Memberi acuan \textit{valve sizing} agar aktuator bekerja pada rentang bukaan yang sensitif dan terhindar dari saturasi dini maupun dominasi ketidakpastian bukaan kecil.
+\item Mendukung pembelajaran berbasis \textit{digital twin} untuk memeriksa asumsi hukum fisika, bilangan Reynolds, dan rantai pengukuran secara numerik sebelum pengujian di laboratorium.
+\end{itemize}
+
+\section{Rencana Pengembangan Lanjutan}
+\begin{itemize}
+\item Mengganti $f$ konstan dengan Colebrook-White atau Haaland agar mengikuti $Re_p$ dan kekasaran relatif pipa.
+\item Menambahkan koefisien rugi minor sambungan (siku 90$^\circ$, sambungan T, \textit{check valve}) dan rugi masuk tandon pada penyebut persamaan energi.
+\item Menerapkan integrasi numerik Runge-Kutta orde empat untuk tangki berpenampang tidak seragam dan memodelkan \textit{water hammer}.
+\item Menghubungkan skrip dengan mikrokontroler dan sensor alir nyata (efek Hall atau \textit{ultrasonic flowmeter}) untuk mengkalibrasi $K_{\min}$ dan $C(\phi)$ secara eksperimental, termasuk validasi terhadap data nyata.
+\end{itemize}
+
+\section{Kesimpulan}
+Persamaan debit aliran air $Q(p)$ telah diturunkan dari hukum kekekalan massa, persamaan Bernoulli, persamaan Darcy-Weisbach, dan model hambatan katup $K_L(\phi)$, lalu diimplementasikan ke skrip terminal Python yang menerima dimensi pipa, keran, ketinggian tandon, dan volume tandon. Verifikasi numerik terhadap metode RK4 menunjukkan kesesuaian hingga batas presisi mesin ($<5\times10^{-11}\%$) terhadap solusi analitis Torricelli, sedangkan pembandingan dengan model $f(Re_p)$ Haaland/laminar menunjukkan deviasi asumsi $f=0{,}02$ berada di bawah $1{,}01\%$ pada geometri acuan. Dengan nilai uji fiktif, program berjalan dengan benar dan menunjukkan perbedaan karakteristik yang jelas: keran engkol mengalami saturasi dini setelah bukaan sekitar 25\%, sedangkan keran ulir lebih bertahap; aliran bersifat turbulen pada hampir seluruh kondisi uji; dan model dinamis memberi waktu pengosongan sekitar 7,2\% lebih lama daripada model tunak. Analisis rantai pengukuran mengidentifikasi bahwa ketidakpastian posisi katup pada bukaan kecil lebih dominan daripada galat sensor level, sehingga kalibrasi eksperimental terhadap data nyata merupakan langkah berikutnya.
+
+\section*{Kontribusi Penulis}
+Mi'raj Fahri Abdillah berkontribusi pada perumusan kasus, penurunan model fisika dan persamaan energi, analisis sensitivitas numerik, serta penyusunan naskah laporan. Ardhana Rassya Racha Ramadhan berkontribusi pada implementasi program Python (\texttt{simulasi\_kran.py}), perancangan dan pengujian \textit{unit test} (\texttt{test\_simulasi\_kran.py}), pembuatan aset visual (\texttt{buat\_aset\_paper.py}), serta perumusan rantai pengukuran instrumentasi.
+
+\begin{thebibliography}{9}
+\bibitem{munson} B. R. Munson, T. H. Okiishi, W. W. Huebsch, and A. P. Rothmayer, \textit{Fundamentals of Fluid Mechanics}, 7th ed. Hoboken, NJ, USA: Wiley, 2013.
+\bibitem{cengel} Y. A. \c{C}engel and J. M. Cimbala, \textit{Fluid Mechanics: Fundamentals and Applications}, 4th ed. New York, NY, USA: McGraw-Hill Education, 2018.
+\bibitem{crane} Crane Co., \textit{Flow of Fluids Through Valves, Fittings, and Pipe}, Technical Paper No. 410 (TP-410). Stamford, CT, USA: Crane Valve Group, 2009.
+\bibitem{white} F. M. White, \textit{Fluid Mechanics}, 8th ed. New York, NY, USA: McGraw-Hill Education, 2016.
+\bibitem{emerson} Emerson Automation Solutions, \textit{Control Valve Handbook}, 5th ed. Marshalltown, IA, USA: Fisher Controls International LLC, 2017.
+\bibitem{seborg} D. E. Seborg, T. F. Edgar, D. A. Mellichamp, and F. J. Doyle III, \textit{Process Dynamics and Control}, 4th ed. Hoboken, NJ, USA: Wiley, 2016.
+\bibitem{haaland} S. E. Haaland, ``Simple and explicit formulas for the friction factor in turbulent pipe flow,'' \textit{ASME J. Fluids Eng.}, vol. 105, no. 1, pp. 89--90, Mar. 1983.
+\bibitem{swamee} P. K. Swamee and A. K. Jain, ``Explicit equations for pipe-flow problems,'' \textit{J. Hydraul. Div.}, vol. 102, no. HY5, pp. 657--664, May 1976.
+\bibitem{doebelin} E. O. Doebelin, \textit{Measurement Systems: Application and Design}, 5th ed. New York, NY, USA: McGraw-Hill, 2004.
+\end{thebibliography}
+
+\end{document}
