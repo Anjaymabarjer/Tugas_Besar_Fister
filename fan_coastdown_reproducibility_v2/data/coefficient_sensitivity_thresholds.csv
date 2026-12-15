@@ -1,0 +1,13 @@
+scenario,beta,gamma,normalized_threshold_time_s
+Linear,0.5,0.0,9.210340371976182
+Quadratic,0.0,0.5,198.0
+Combined_beta_varied,0.5,1.0,7.052721049232323
+Combined_gamma_varied,1.0,0.5,4.204692619390966
+Linear,1.0,0.0,4.605170185988091
+Quadratic,0.0,1.0,99.0
+Combined_beta_varied,1.0,1.0,3.9219733362813143
+Combined_gamma_varied,1.0,1.0,3.9219733362813143
+Linear,1.5,0.0,3.070113457325394
+Quadratic,0.0,1.5,66.0
+Combined_beta_varied,1.5,1.0,2.7339927366271795
+Combined_gamma_varied,1.0,1.5,3.7037680666076866

@@ -1,0 +1,8 @@
+Scenarios checked: 17
+Maximum ode45 vs analytical error: 4.880473802871e-11
+Maximum ode45 vs Python velocity CSV error: 4.880473802871e-11
+Maximum q acceleration difference vs Python: 7.166245374890e-11
+Maximum threshold-time difference vs Python: 0.000000000000e+00
+ODE tolerances: RelTol=1e-10, AbsTol=1e-12
+Threshold ratio: 0.0100
+Note: run this script in MATLAB to obtain actual ode45 verification results.
