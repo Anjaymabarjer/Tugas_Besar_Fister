@@ -1,0 +1,598 @@
+%  LaTeX support: latex@mdpi.com 
+%  For support, please attach all files needed for compiling as well as the log file, and specify your operating system, LaTeX version, and LaTeX editor.
+
+%=================================================================
+\documentclass[journal,article,submit,moreauthors]{Definitions/mdpi} 
+%\documentclass[journal,article,submit,moreauthors,unicode]{Definitions/mdpi} % For some letters Palatino lacks
+%\documentclass[preprints,article,submit,moreauthors]{Definitions/mdpi} 
+% For posting an early version of this manuscript as a preprint, you may use "preprints" as the journal. Changing "submit" to "accept" before posting will remove line numbers.
+
+%--------------------
+% Class Options:
+%--------------------
+%----------
+% journal
+%----------
+% Choose between the following MDPI journals:
+
+% Below journals will use APA reference format:
+% admsci, aieduc, behavsci, businesses, catalogs, commodities, econometrics, economies, education, ejihpe, famsci, fclam, games, humans, ijcs, ijfs, investment, jintelligence, joi, journalmedia, jrfm, jsam, languages, opermanag, peacestud, pmh, psycholint, publications, sbf, sciedu, tourismhosp, xmanagement, youth
+
+% Below journals will use Chicago reference format:
+% arts, genealogy, govpol, histories, humanities, laws, literature, religions, risks, socsci
+
+% Below journals will use ACS reference format:
+
+%---------
+% article
+%---------
+% The default type of manuscript is "article", but can be replaced by: 
+% abstract, addendum, article, benchmark, book, bookreview, briefcommunication, briefreport, casereport, changes, clinicopathologicalchallenge, comment, commentary, communication, conceptpaper, conferenceproceedings, correction, conferencereport, creative, datadescriptor, discussion, entry, expressionofconcern, extendedabstract, editorial, essay, erratum, fieldguide, hypothesis, interestingimages, letter, meetingreport, monograph, newbookreceived, obituary, opinion, proceedingpaper, projectreport, reply, retraction, review, perspective, protocol, shortnote, studyprotocol, supfile, systematicreview, technicalnote, viewpoint, guidelines, registeredreport, tutorial, giantsinurology, urologyaroundtheworld, patentsummary
+
+% supfile = supplementary materials
+
+%----------
+% submit
+%----------
+% The class option "submit" will be changed to "accept" by the Editorial Office when the paper is accepted. This will only make changes to the frontpage (e.g., the logo of the journal will get visible), the headings, and the copyright information. Also, line numbering will be removed. Journal info and pagination for accepted papers will also be assigned by the Editorial Office.
+
+%------------------
+% moreauthors
+%------------------
+% If there is only one author the class option oneauthor should be used. Otherwise use the class option moreauthors.
+
+%=================================================================
+% MDPI internal commands - do not modify
+\firstpage{1} 
+\makeatletter 
+\setcounter{page}{\@firstpage} 
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+%\externaleditor{Firstname Lastname} % More than 1 editor, please add `` and '' before the last editor name
+
+
+
+%=================================================================
+% Add packages and commands here. The following packages are loaded in our class file: fontenc, inputenc, calc, indentfirst, fancyhdr, graphicx, epstopdf, lastpage, ifthen, float, amsmath, amssymb, lineno, setspace, enumitem, mathpazo, booktabs, titlesec, etoolbox, tabto, xcolor, colortbl, soul, multirow, microtype, tikz, totcount, changepage, attrib, upgreek, array, tabularx, pbox, ragged2e, tocloft, marginnote, marginfix, enotez, amsthm, natbib, hyperref, cleveref, scrextend, url, geometry, newfloat, caption, draftwatermark, seqsplit
+% cleveref: load \crefname definitions after \begin{document}
+
+%=================================================================
+% Please use the following mathematics environments: Theorem, Lemma, Corollary, Proposition, Characterization, Property, Problem, Example, ExamplesandDefinitions, Hypothesis, Remark, Definition, Notation, Assumption
+%% For proofs, please use the proof environment (the amsthm package is loaded by the MDPI class).
+
+%=================================================================
+% Full title of the paper (Capitalized)
+\Title{\textbf{Analisis Perbandingan Model Torsi Hambat Ekuivalen terhadap Perlambatan Rotasi Kipas Angin  Rumah Tangga}}
+
+% Author Orchid ID: enter ID or remove command
+\newcommand{\orcidauthorA}{0000-0000-0000-000X} % Add \orcidA{} behind the author's name
+%\newcommand{\orcidauthorB}{0000-0000-0000-000X} % Add \orcidB{} behind the author's name
+
+% Authors, for the paper (add full first names)
+\Author{Ardhana  Ramadhan \textsuperscript{1}, Mi'raj Abdillah \textsuperscript{2} }
+
+%\longauthorlist{yes}
+
+
+\AuthorNames{Firstname Lastname, Firstname Lastname and Firstname Lastname}
+
+%\longauthorlist{yes}
+
+
+
+% Current address and/or shared authorship
+%\firstnote{Current address: Affiliation.}  
+% Current address should not be the same as any items in the Affiliation section.
+
+%\secondnote{These authors contributed equally to this work.}
+% The commands \thirdnote{} till \eighthnote{} are available for further notes.
+
+%\simplesumm{} % Simple summary
+
+%\conference{} % An extended version of a conference paper
+
+% Abstract (Do not insert blank lines, i.e. \\) 
+\abstract{
+Ketika \textit{power supply} kipas angin Listrik diputus terjadi proses perlambatan rotasi baling-baling yang dipengaruhi oleh torsi hambatan yang bekerja pada sistem rotasi. Karakteristik perlambatan tersebut dapat ditunjukkan menggunakan beberapa model torsi hambatan dengan perilaku dinamis yang berbeda. Penelitian ini bertujuan menganalisis dan membandingkan pengaruh model torsi hambatan linear, kuadratik, dan campuran terhadap respons perlambatan rotasi kipas angin setelah pemutusan power supply listrik. Penelitian dilakukan melalui pemodelan matematis dan simulasi menggunakan pendekatan \textit{equivalent resistive torque}. Analisis mencakup respons kecepatan sudut yang disesuaikan, percepatan sudut, waktu untuk mencapai ambang 1\% dari kecepatan sudut awal, serta sensitivitas terhadap koefisien torsi hambatan. Implementasi simulasi menggunakan Python kemudian diverifikasi melalui metode ode45 pada MATLAB. Hasil perbandingan model menunjukkan bahwa peningkatan kontribusi hambatan kuadratik pada skenario dengan kemiringan perlambatan awal yang sama menghasilkan waktu pencapaian ambang 1\% yang lebih panjang, dari 4,605 pada model linear menjadi 99 pada model kuadratik dalam satuan waktu ternormalisasi. Analisis sensitivitas juga menunjukkan bahwa peningkatan koefisien hambatan linear maupun kuadratik dapat memperpendek waktu pencapaian ambang tersebut. Verifikasi MATLAB menunjukkan keakuratan data yang tinggi terhadap  hasil Python, dengan error maksimum sekitar $4{,}88 \times 10^{-11}$. Penelitian ini menunjukkan bahwa pemilihan model torsi hambatan memengaruhi karakteristik respons perlambatan yang diprediksi. Hasilnya memberikan perbandingan untuk memahami perilaku \textit{fan coast-down} melalui pendekatan pemodelan torsi hambatan ekuivalen.}
+
+% Keywords
+\keyword{\textit{fan coast-down}, torsi hambatan ekuivalen, dinamika rotasi, perlambatan sudut, simulasi numerik, analisis sensitivitas.
+ } 
+
+% The fields PACS, MSC, and JEL may be left empty or commented out if not applicable
+%\PACS{J0101}
+%\MSC{}
+%\JEL{}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal Diversity
+%\LSID{\url{http://}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal Applied Sciences
+%\featuredapplication{Authors are encouraged to provide a concise description of the specific application or a potential application of the work. This section is not mandatory.}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal Data
+%\dataset{DOI number or link to the deposited data set if the data set is published separately. If the data set shall be published as a supplement to this paper, this field will be filled by the journal editors. In this case, please submit the data set as a supplement.}
+%\datasetlicense{License under which the data set is made available (CC0, CC-BY, CC-BY-SA, CC-BY-NC, etc.)}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal BioTech, Fishes, Neuroimaging and Toxins
+%\keycontribution{The breakthroughs or highlights of the manuscript. Authors can write one or two sentences to describe the most important part of the paper.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Only for the journal Encyclopedia
+%\encyclopediadef{For entry manuscripts only: please provide a brief overview of the entry title instead of an abstract.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Different journals have different requirements. Please check the specific journal guidelines in the "Instructions for Authors" on the journal's official website.
+%\addhighlights{%
+%This is an optional section, the goal of which is to increase the discoverability and readability of the article via search engines and other scholars. Highlights should not be a copy of the abstract, but a simple overview allowing the reader to quickly and simply find out what the article is about and what can be cited from it. Each of these parts should be up to 2~bullet points.
+%\minisec{What are the main findings?}
+% \begin{itemize}[nosep]
+% \item First bullet.
+% \item Second bullet.
+% \end{itemize}
+%\minisec{What are the implications of the main findings?}
+% \begin{itemize}[nosep]
+% \item First bullet.
+% \item Second bullet.
+% \end{itemize}
+%}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\section{Pendahuluan}
+\subsection{Latar Belakang}
+Ketika input istrik kipas angin diputus, terjadi proses interaksi antara inersia rotasi dan torsi resistif pada baling-baling menyebabkan terjadinya perlambatan rotasi kipas angin. komponen- komponen yang berputar akan terus bergerak karena adanya energi kinetik yang tersimpan, sementara efek resistif secara bertahap akan mengurangi kecepatan sudutnya. Dengan demikian, laju perlambatan dipengaruhi oleh momen inersia dari komponen-komponen yang berputar serta torsi yang melawan geraknya.
+
+Untuk mengetahui kondisi ini, diperlukan pemodelan matematis mengenai torsi resistif yang bekerja pada motor. Dalam dinamika rotasi, hubungan antara torsi, momen inersia, dan percepatan sudut dinyatakan dengan hukum kedua Newton untuk gerak rotasi. Akibatnya, respons kecepatan sudut selama proses perlambatan bergantung pada bagaimana torsi resistif bervariasi terhadap kecepatan sudut tersebut.
+
+\subsection{Penelitian sebelumnya}
+Penelitian-penelitian sebelumnya telah mengkaji perlambatan rotasi sebagai sarana untuk mengetahui karakteristik dinamika motor listrik. Szántó dkk. (2022) mengembangkan metode eksperimental untuk menentukan momen inersia dan torsi pengereman pada rotor motor listrik dengan menggunakan \textit{retardation tests}. Studi mereka menunjukkan pentingnya hubungan antara perlambatan sudut, inersia rotasi, dan torsi pengereman dalam mengkategorikan sistem yang berputar.
+
+Pada sistem kipas, hambatan aerodinamis direpresentasikan sebagai fungsi dari kecepatan rotasi. Salah satu studi mengenai kondisi \textit{windmilling}  pada kipas menjelaskan bahwa torsi hambatan pada aerodinamis kurang lebih sebanding dengan kuadrat dari kecepatan rotasi. Hubungan ini memberikan landasan untuk mempertimbangkan model torsi saat merepresentasikan hambatan aerodinamis dalam sistem kipas yang berputar.
+
+\subsection{Research Gap}
+Meskipun penelitian-penelitian sebelumnya telah meneliti perlambatan pada motor dan karakteristik hambatan kipas, pembahasan tersebut tidak secara langsung menjelaskan bagaimana permodelan matematis yang berbeda untuk torsi hambatan memengaruhi prediksi respons perlambatan (\textit{coast-down}) pada kipas angin listrik rumah. Maka, analisis komparatif terhadap model torsi hambatan linear, kuadratik, dan campuran dapat memberikan wawasan mengenai bagaimana formulasi torsi yang dipilih memengaruhi kecepatan sudut, perlambatan sudut, serta waktu yang diperlukan oleh sistem yang berputar tersebut untuk mencapai ambang batas berhenti yang telah ditentukan.
+
+\subsection{Tujuan Penelitian}
+Penelitian ini bertujuan untuk menganalisis perbandingan antara perlambatan rotasi kipas angin rumah tangga setelah aliran listrik diputus dengan menggunakan tiga model torsi resistif: model linear, kuadratik, dan campuran. Analisis dilakukan melalui simulasi numerik dengan bantuan \textit{software}  Gnuplot untuk proyeksi grafik dan divalidasi dengan MATLAB untuk mengevaluasi respons kecepatan sudut, perlambatan sudut, serta waktu yang diperlukan untuk mencapai ambang batas berhenti yang telah ditentukan. Selain itu, analisis sensitivitas parametrik dilakukan untuk mengkaji bagaimana variasi dalam parameter model memengaruhi perilaku perlambatan yang diprediksi.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Dasar Teori}
+\subsection{Dinamika Rotasi}
+Dinamika rotasi didefinisikan sebagai gerak suatu objek yang berotasi terhadap sumbu konstan di bawah pengaruh torsi. Persamaan gerak rotasi menghubungkan torsi total yang bekerja pada benda yang berotasi dengan momen inersia dan percepatan sudutnya. Dapat dinyatakan dengan:
+
+\[
+\sum \tau = J\alpha
+\]
+
+dengan \(\sum \tau\) yang merepresentasikan torsi total yang bekerja pada sistem berotasi, \(J\) adalah momen inersia, dan \(\alpha\) adalah percepatan sudut. Untuk percepatan sudut, didefinisikan sebagai laju perubahan kecepatan sudut terhadap waktu:
+
+\[
+\alpha = \frac{d\omega}{dt}
+\]
+
+Oleh karena itu, persamaan gerak rotasi dapat dinyatakan sebagai:
+
+\[
+\sum \tau = J\frac{d\omega}{dt}
+\]
+
+Sementara itu pada sistem kipas rumahan yang berputar, momen inersia merepresentasikan resistansi komponen-komponen yang berotasi terhadap perubahan kecepatan sudut. Setelah \textit{power supply} listrik diputus, rakitan yang berotasi tetap bergerak sementara torsi resistif ekuivalen melawan rotasinya. Akibatnya, torsi total menghasilkan percepatan sudut negatif, yang menyebabkan kecepatan sudut berkurang seiring berjalannya waktu.
+
+Untuk kondisi perlambatan (\textit{coast-down}) yang ditinjau dalam studi ini, persamaan geraknya dinyatakan sebagai:
+
+\[
+J\frac{d\omega}{dt}=-\tau_r(\omega)
+\]
+
+dengan \(\tau_r(\omega)\) menunjukkan torsi resistif ekuivalen sebagai fungsi dari kecepatan sudut. Persamaan ini menjadi pemahaman dasar untuk mengembangkan dan membandingkan model torsi linear, kuadratik, serta kombinasi pada bagian-bagian selanjutnya.
+
+\subsection{Momen Inersia}
+Momen inersia didefinisikan sebagai besaran yang menyatakan tingkat kelembaman suatu benda terhadap perubahan gerak rotasi pada sumbu tertentu. Besarnya momen inersia dipengaruhi oleh massa benda, distribusi massa, serta jarak setiap elemen massa terhadap sumbu rotasi. Secara umum, momen inersia untuk sistem dengan distribusi massa diskrit dinyatakan sebagai:
+\[
+J = \sum_{i=1}^{n} m_i r_i^2
+\]
+Sementara itu, untuk benda dengan distribusi massa kontinu, momen inersia dirumuskan sebagai:
+
+\[
+J = \int r^2 \, dm
+\]
+dengan $m_i$ merupakan massa elemen ke-$i$ , $r_i$ adalah jarak elemen massa terhadap sumbu rotasi, dan $dm$ merupakan elemen massa infinitesimal. Dalam sistem kipas angin, momen inersia total berasal dari seluruh komponen yang berputar, termasuk bilah kipas, hub, poros, dan rotor motor. Oleh karena itu, momen inersia total dapat direpresentasikan sebagai:
+
+\[
+J_{\text{total}} = J_{\text{bilah}} + J_{\text{lain}}
+\]
+dengan $J_{\text{bilah}}$  merupakan kontribusi momen inersia seluruh bilah, sedangkan $J_{\text{lain}}$  mencakup kontribusi komponen berputar lainnya. Untuk menyederhanakan pemodelan, setiap bilah kipas diasumsikan sebagai batang homogen yang berputar terhadap salah satu ujungnya. Momen inersia satu bilah terhadap sumbu tersebut dinyatakan sebagai:
+\[
+J_b = \frac{1}{3} m_b L^2
+\]
+Dengan $N$  bilah identik, kontribusi momen inersia seluruh bilah menjadi:
+\[
+J_{\text{bilah}} = \frac{1}{3} N m_b L^2
+\]
+Dengan demikian, momen inersia total sistem dapat dituliskan sebagai:
+\[
+J_{\text{total}} = \frac{1}{3} N m_b L^2 + J_{\text{lain}}
+\]
+Persamaan tersebut digunakan sebagai representasi parametrik momen inersia sistem kipas dalam penelitian ini. Jumlah bilah $N$ dan massa setiap bilah $m_b$ diperlakukan sebagai parameter, sedangkan kontribusi komponen berputar lainnya direpresentasikan melalui $J_{\text{lain}}$ . Pendekatan ini memungkinkan pengaruh perubahan momen inersia terhadap respons perlambatan rotasi dianalisis melalui simulasi.
+\subsection{Torsi Hambatan Ekuivalen}
+Torsi hambatan ekuivalen merupakan representasi matematis dari keseluruhan torsi yang melawan arah gerak rotasi suatu sistem. Pada kondisi kipas setelah sumber listrik diputus, sistem masih memiliki energi kinetik rotasi sehingga tetap berputar sebelum akhirnya mengalami perlambatan. Selama proses tersebut, torsi hambatan ekuivalen menyebabkan penurunan kecepatan sudut terhadap waktu.
+
+Dalam penelitian ini, torsi hambatan ekuivalen digunakan untuk merepresentasikan efek keseluruhan yang menentang gerak rotasi tanpa memisahkan kontribusi masing-masing mekanisme hambatan. Besarnya torsi tersebut dinyatakan sebagai fungsi kecepatan sudut, sehingga persamaan dinamika rotasi dapat dituliskan sebagai:
+\[
+J \frac{d\omega}{dt} = -\tau_r(\omega)
+\]
+dengan $J$ merupakan momen inersia total sistem, $\omega$  adalah kecepatan sudut, dan $\tau_r(\omega)$ merupakan torsi hambatan ekuivalen.
+\subsection{Model Torsi Hambatan Linear dan Kuadratik}
+Hubungan antara torsi hambatan dan kecepatan sudut dapat direpresentasikan melalui beberapa formulasi matematis. Dalam penelitian ini, digunakan tiga model, yaitu model linear, kuadratik, dan gabungan.
+
+\textbf{a. Model Linear}
+Model linear mengasumsikan bahwa torsi hambatan berbanding lurus dengan kecepatan sudut:
+\[
+\tau_r(\omega) = b\omega
+\]
+dengan (b) merupakan koefisien torsi hambatan linear. Substitusi ke persamaan dinamika rotasi menghasilkan:
+\[
+J \frac{d\omega}{dt} = -b\omega
+\]
+\textbf{b. Model Kuadratik}
+
+Model kuadratik mengasumsikan bahwa torsi hambatan sebanding dengan kuadrat kecepatan sudut:
+\[
+\tau_r(\omega) = c\omega^2
+\]
+dengan (c) merupakan koefisien torsi hambatan kuadratik. Persamaan dinamika rotasinya menjadi:
+\[
+J \frac{d\omega}{dt} = -c\omega^2
+\]
+\textbf{c. Model Campuran}
+
+Model gabungan merepresentasikan torsi hambatan sebagai penjumlahan komponen linear dan kuadratik:
+\[
+\tau_r(\omega) = b\omega + c\omega^2
+\]
+Persamaan dinamika rotasinya adalah:
+\[
+J \frac{d\omega}{dt} = -(b\omega + c\omega^2)
+\]
+Ketiga model tersebut digunakan untuk membandingkan pengaruh formulasi torsi hambatan terhadap respons perlambatan rotasi kipas. Perbedaan karakteristik masing-masing model selanjutnya dianalisis berdasarkan perubahan kecepatan sudut, percepatan sudut, dan waktu mencapai ambang kecepatan berhenti.
+
+\section{Pemodelan}
+\subsection{Konfigurasi Sistem}
+Objek yang digunakan dalam penelitian ini adalah kipas angin Maspion EX-167 S dengan diameter baling-baling sebesar 400 mm. Sistem dimodelkan sebagai benda berotasi terhadap satu sumbu tetap yang melewati pusat rotasi kipas. Pemodelan difokuskan pada perilaku rotasi setelah \textit{power supply} diputus, ketika sistem tidak lagi menerima masukan daya dan mengalami perlambatan akibat torsi hambatan ekuivalen.
+
+Dalam kondisi tersebut, komponen-komponen yang berputar dimodelkan sebagai satu sistem rotasi dengan momen inersia total ($J_{\text{total}}$). Kondisi awal simulasi dinyatakan dengan kecepatan sudut awal, sedangkan perubahan kecepatan sudut terhadap waktu ditentukan oleh torsi hambatan ekuivalen yang bekerja pada sistem.
+
+Berdasarkan penyelesaian tersebut, dinamika rotasi kipas dimodelkan melalui satu variabel keadaan, yaitu $\omega_t$. Model ini digunakan untuk membandingkan respons perlambatan berdasarkan tiga formulasi torsi hambatan, yaitu linear, kuadratik, dan campuran.
+
+\subsection{Asumsi Pemodelan}
+penelitian ini menggunakan beberapa asumsi untuk menyederhanakan analisis dan menjaga konsistensi perbandingan setiap model:
+
+\begin{enumerate}
+    \item Kipas dimodelkan sebagai sistem rotasi dengan satu derajat kebebasan terhadap sumbu putarnya.
+    \item Momen inersia total sistem dianggap konstan selama proses perlambatan.
+    \item Setelah sumber listrik diputus, tidak terdapat masukan torsi penggerak dari sumber listrik.
+    \item Seluruh efek yang melawan gerak rotasi direpresentasikan melalui equivalent resistive torque tanpa memisahkan kontribusi mekanis dan aerodinamis.
+    \item Koefisien torsi hambatan dianggap konstan pada setiap skenario simulasi.
+    \item Pengaruh perubahan temperatur, getaran, serta perubahan kondisi lingkungan tidak dimodelkan secara terpisah.
+    \item Kondisi awal setiap simulasi ditentukan berdasarkan kecepatan sudut awal yang sama agar perbandingan respons ketiga model dapat dilakukan secara konsisten.
+\end{enumerate}
+Dengan asumsi tersebut, penelitian ini berfokus pada pengaruh formulasi torsi hambatan terhadap respons perlambatan rotasi, bukan pada identifikasi seluruh mekanisme fisik yang terjadi di dalam kipas.
+
+\subsection{Estimasi Momen Inersia}
+Momen inersia total sistem merupakan parameter yang menentukan respons perlambatan rotasi terhadap torsi hambatan yang bekerja. Dalam penelitian ini, momen inersia dimodelkan sebagai penjumlahan kontribusi bilah kipas dan komponen berputar lainnya, yang dinyatakan sebagai:
+\[
+J_{\text{total}} = J_{\text{bilah}} + J_{\text{lain}}
+\]
+Untuk menyederhanakan estimasi kontribusi bilah, setiap bilah diasumsikan memiliki distribusi massa homogen dan direpresentasikan sebagai batang yang berputar terhadap salah satu ujungnya. Berdasarkan asumsi tersebut, momen inersia satu bilah dirumuskan sebagai:
+\[
+J_b = \frac{1}{3} m_b L^2
+\]
+Untuk sistem dengan (N) bilah identik, momen inersia keseluruhan bilah menjadi:
+\[
+J_{\text{bilah}} = \frac{1}{3} N m_b L^2
+\]
+Dengan demikian, momen inersia total sistem dapat dinyatakan sebagai:
+\[
+\boxed{
+J_{\text{total}} = \frac{1}{3} N m_b L^2 + J_{\text{lain}}
+}
+\]
+Dalam persamaan tersebut, (N) merupakan jumlah bilah, (m\_b) adalah massa setiap bilah, (L) merupakan panjang efektif bilah terhadap sumbu rotasi, dan (J\_{\textbackslash{}text\{lain\}}) merepresentasikan kontribusi momen inersia hub, poros, rotor motor, serta komponen berputar lainnya.
+
+Diameter sapuan bilah kipas yang digunakan sebagai referensi adalah 400 mm, sehingga radius sapuannya sebesar 0,20 m. Nilai tersebut digunakan sebagai acuan geometri awal. Panjang efektif bilah (L) tidak secara otomatis disamakan dengan radius sapuan karena bagian tengah kipas juga mencakup hub.
+
+Karena data massa dan distribusi massa masing-masing komponen belum tersedia secara lengkap, momen inersia total diperlakukan sebagai parameter dalam simulasi. Pendekatan ini memungkinkan analisis pengaruh perubahan momen inersia terhadap karakteristik perlambatan tanpa mengasumsikan nilai fisik komponen yang belum diketahui.
+
+\subsection{Model Torsi Linear}
+Model torsi linear mengasumsikan bahwa torsi hambatan ekuivalen berbanding lurus dengan kecepatan sudut sistem. Hubungan tersebut dinyatakan sebagai:
+\[
+\tau_r(\omega) = b\omega
+\]
+dengan (b) merupakan koefisien torsi hambatan linear. Berdasarkan persamaan dinamika rotasi, model ini menghasilkan persamaan diferensial:
+\[
+J \frac{d\omega}{dt} = -b\omega
+\]
+Dengan memisahkan variabel dan mengintegrasikan kedua sisi persamaan, diperoleh:
+\[
+-\frac{b}{J} \int \, dt
+\]
+Sehingga:
+\[
+\ln|\omega| = -\frac{b}{J}t + C
+\]
+Dengan kondisi awal (\textbackslash{}omega(0)=\textbackslash{}omega\_0), solusi kecepatan sudut terhadap waktu diperoleh sebagai:
+\[
+\boxed{
+\omega(t) = \omega_0 e^{-\frac{b}{J}t}
+}
+\]
+Persamaan tersebut menunjukkan bahwa kecepatan sudut mengalami penurunan secara eksponensial terhadap waktu. Respons perlambatan ditentukan oleh perbandingan koefisien hambatan linear terhadap momen inersia sistem.
+
+
+\subsection{Model Torsi Campuran}
+
+Model torsi campuran mengasumsikan bahwa torsi hambatan ekuivalen terdiri atas dua komponen, yaitu komponen linear dan kuadratik terhadap kecepatan sudut. Model ini dinyatakan sebagai:
+\[
+\tau_r(\omega) = b\omega + c\omega^2
+\]
+dengan (b) merupakan koefisien hambatan linear dan (c) merupakan koefisien hambatan kuadratik. Berdasarkan persamaan dinamika rotasi, diperoleh:
+\[
+J \frac{d\omega}{dt} = -(b\omega + c\omega^2)
+\]
+Dengan memisahkan variabel, persamaan tersebut dapat ditulis sebagai:
+\[
+-\frac{1}{J} \, dt
+\]
+Melalui integrasi dan penerapan kondisi awal (\textbackslash{}omega(0)=\textbackslash{}omega\_0), diperoleh solusi analitis:
+\[
+\boxed{
+\omega(t) = \frac{\omega_0 e^{-\frac{b}{J}t}}{1 + \frac{c\omega_0}{b}\left(1 - e^{-\frac{b}{J}t}\right)}
+}
+\]
+Persamaan ini berlaku untuk (b>0). Apabila (b=0), model gabungan akan kembali menjadi model kuadratik. Sementara itu, apabila (c=0), model gabungan akan kembali menjadi model linear.
+
+Model gabungan memungkinkan kedua komponen torsi hambatan bekerja secara bersamaan. Dengan demikian, model ini digunakan untuk mengevaluasi respons perlambatan ketika pengaruh linear dan kuadratik direpresentasikan dalam satu persamaan matematis.
+
+\subsection{Parameter Perbandingan Model}
+
+Perbandingan ketiga model dilakukan berdasarkan empat indikator utama, yaitu:
+
+\begin{enumerate}
+    \item Kecepatan sudut $\omega(t)$, untuk mengamati perubahan kecepatan rotasi terhadap waktu.
+    \item Percepatan sudut $\alpha(t)$ , untuk mengevaluasi karakteristik perlambatan sistem.
+    \item Waktu mencapai ambang kecepatan $t_{\mathrm{tol}}$, untuk membandingkan durasi perlambatan hingga mencapai batas kecepatan yang ditentukan:
+\end{enumerate}
+\[
+t_{\mathrm{tol}} = \min \{ t \geq 0 : \omega(t) \leq \omega_{\mathrm{tol}} \}
+\]
+Sensitivitas parameter, untuk menganalisis pengaruh variasi momen inersia (J) dan koefisien hambatan (b) serta (c) terhadap respons sistem.
+
+Pada analisis sensitivitas momen inersia, koefisien hambatan dipertahankan tetap untuk mengisolasi pengaruh perubahan (J). Pendekatan ini tidak merepresentasikan perubahan fisik kipas secara keseluruhan karena perubahan geometri dan massa bilah juga dapat memengaruhi karakteristik hambatan aerodinamis.
+
+\section{Metodologi Simulasi}
+
+\subsection{ Lingkungan dan Rancangan Simulasi}
+
+Penelitian ini menggunakan pendekatan simulasi numerik untuk menganalisis respons perlambatan rotasi kipas setelah sumber listrik diputus. Implementasi simulasi dilakukan menggunakan Python untuk menghitung respons matematis dan menghasilkan grafik, sedangkan MATLAB digunakan sebagai perangkat lunak verifikasi terhadap hasil perhitungan.
+
+Simulasi menggunakan tiga model torsi hambatan yang telah dirumuskan pada Section 3, yaitu model linear, kuadratik, dan gabungan. Parameter utama yang digunakan meliputi momen inersia total, koefisien hambatan linear, koefisien hambatan kuadratik, serta kecepatan sudut awal.
+
+Skenario simulasi disusun untuk membandingkan ketiga model menggunakan kondisi awal dan parameter yang ditetapkan secara konsisten. Selain itu, variasi parameter dilakukan untuk mengevaluasi sensitivitas respons terhadap perubahan momen inersia dan koefisien hambatan. Pada analisis sensitivitas momen inersia, koefisien hambatan dipertahankan tetap agar pengaruh perubahan  dapat diamati secara terpisah.
+
+Karena sebagian parameter fisik sistem belum tersedia melalui data spesifikasi, nilai momen inersia dan koefisien hambatan diperlakukan sebagai parameter simulasi. Oleh karena itu, hasil yang diperoleh merepresentasikan respons model berdasarkan skenario yang ditentukan dan bukan hasil identifikasi karakteristik aktual kipas.
+
+
+\subsection{ Implementasi Numerik Menggunakan Python}
+
+Simulasi numerik diimplementasikan menggunakan Python berdasarkan persamaan matematis ketiga model torsi hambatan. Program digunakan untuk menghitung perubahan kecepatan sudut dan percepatan sudut terhadap waktu, menentukan waktu mencapai ambang kecepatan berhenti, serta menghasilkan grafik perbandingan respons setiap model.
+
+Hasil simulasi disusun berdasarkan skenario parameter yang telah ditentukan sehingga pengaruh formulasi torsi hambatan dan variasi parameter dapat dievaluasi secara sistematis.
+
+
+\subsection{ Verifikasi Menggunakan MATLAB}
+
+Verifikasi model dilakukan menggunakan MATLAB melalui integrasi numerik ode45 dan dibandingkan dengan solusi analitis dari persamaan diferensial masing-masing model. Pengujian dilakukan terhadap 17 skenario variasi parameter $\beta$ dan $\gamma$.
+
+Hasil verifikasi menunjukkan bahwa nilai galat absolut maksimum antara solusi numerik dan analitis berada pada rentang $1{,}9649 \times 10^{-11}$  hingga $4{,}8805 \times 10^{-11}$. Nilai galat yang sangat kecil menunjukkan bahwa implementasi numerik menggunakan \verb|ode45| memiliki kesesuaian yang tinggi terhadap solusi analitis pada seluruh skenario yang diuji.
+
+Dengan demikian, hasil simulasi Python dan MATLAB dapat digunakan untuk analisis lebih lanjut berdasarkan konsistensi formulasi matematis dan implementasi numeriknya. Verifikasi ini tidak dimaksudkan sebagai validasi terhadap karakteristik fisik kipas secara eksperimental.
+
+\section{Hasil dan Pembahasan}
+\subsection{Hasil Simulasi}
+Simulasi dilakukan untuk mengevaluasi respons perlambatan sudut berdasarkan tiga bentuk \textit{equivalent resistive torque}, yaitu model linear, kuadratik, dan gabungan. Analisis pertama menggunakan lima variasi parameter $q$ , sedangkan analisis kedua mengevaluasi sensitivitas respons terhadap perubahan koefisien hambatan linear $\beta$ dan kuadratik $\gamma$.
+
+Untuk memastikan konsistensi hasil perhitungan, simulasi Python dibandingkan dengan integrasi numerik menggunakan metode ode45 pada MATLAB. Verifikasi dilakukan terhadap 17 skenario, yang terdiri atas lima skenario perbandingan model dan 12 skenario sensitivitas koefisien.
+
+Hasil verifikasi menunjukkan bahwa selisih maksimum antara solusi numerik MATLAB dan solusi analitis adalah $4{,}8805 \times 10^{-11}$. Sementara itu, selisih maksimum antara hasil MATLAB dan data kecepatan sudut dari Python juga sebesar $4{,}8805 \times 10^{-11}$. Perbedaan percepatan sudut pada kelompok variasi $q$  mencapai $7{,}1662 \times 10^{-11}$, sedangkan selisih waktu mencapai ambang 1\% adalah nol pada presisi keluaran yang diperiksa.
+
+Hasil tersebut menunjukkan bahwa implementasi numerik Python dan MATLAB memberikan respons yang konsisten dengan solusi analitis dari model yang digunakan. Oleh karena itu, dataset hasil simulasi dapat digunakan untuk analisis perbandingan respons dan sensitivitas parameter pada bagian berikutnya.
+
+\subsection{Perbandingan Respons Kecepatan Sudut}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figure_1_velocity_model_comparison.png}
+    \caption{Perbandingan respons kecepatan sudut ternormalisasi pada variasi parameter $q$.}
+    \label{Gambar 5.1:perbandingan_model_kecepatan}
+\end{figure}
+
+Gambar 5.1 menunjukkan perbedaan respons kecepatan sudut ternormalisasi terhadap waktu ternormalisasi pada lima variasi parameter $q$. Seluruh kurva dimulai dari kondisi awal yang sama, yaitu $x(0) = 1$, dengan percepatan sudut ternormalisasi awal sebesar $-1$. Dengan demikian, perbedaan respons yang terlihat berasal dari perubahan komposisi kontribusi hambatan linear dan kuadratik.
+
+Pada $q = 0$, respons mengikuti model hambatan linear dan menunjukkan penurunan eksponensial. Ketika nilai $q$ meningkat, kontribusi hambatan kuadratik menjadi semakin besar sehingga bentuk respons mengalami perubahan. Model kuadratik murni pada $q=1$  menunjukkan penurunan yang relatif lebih lambat pada bagian akhir kurva dibandingkan model lainnya.
+
+Perbedaan tersebut memperlihatkan bahwa bentuk hubungan antara torsi hambatan dan kecepatan sudut memengaruhi karakteristik perlambatan sistem. Model linear menghasilkan penurunan yang lebih cepat pada bagian akhir respons, sedangkan model kuadratik menunjukkan penurunan yang semakin lambat ketika kecepatan sudut mendekati nol.
+
+Hasil ini menunjukkan bahwa pemilihan model torsi hambatan berpengaruh terhadap representasi matematis perilaku \textit{coast-down}, khususnya pada fase kecepatan rendah.
+
+\subsection{Analisis Percepatan Sudut}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figure_2_acceleration_comparison.png}
+    \caption{Gambar 5.2. Perbandingan percepatan sudut cukup normal untuk lima variasi parameter $q$.}
+\end{figure}
+
+
+Gambar 5.2 memperlihatkan perubahan percepatan sudut ternormalisasi selama proses perlambatan. Seluruh skenario memiliki nilai awal sebesar $-1$, kemudian secara bertahap mendekati nol seiring berkurangnya kecepatan sudut.
+
+Pada model linear, percepatan sudut ternormalisasi berbanding lurus dengan kecepatan sudut. Sementara itu, pada model kuadratik, percepatan bergantung pada kuadrat kecepatan sudut. Akibatnya, ketika kecepatan sudut semakin rendah, kontribusi hambatan kuadratik mengalami penurunan yang lebih besar.
+
+Pada model gabungan, kedua kontribusi tersebut bekerja secara bersamaan. Perubahan parameter $q$ menghasilkan perbedaan bentuk kurva percepatan, terutama pada fase perlambatan lanjutan.
+
+Secara keseluruhan, grafik menunjukkan bahwa besar perlambatan tidak konstan selama proses \textit{coast-down}. Magnitudo percepatan sudut semakin berkurang dan mendekati nol ketika sistem mendekati kondisi berhenti secara asimtotik.
+
+\subsection{Perbandingan Waktu Mencapai Ambang Kecepatan}
+Untuk memberikan ukuran kuantitatif terhadap proses perlambatan, waktu mencapai ambang kecepatan ditentukan ketika kecepatan sudut ternormalisasi mencapai 1\% dari nilai awal, yaitu:
+\[
+x = \frac{\omega}{\omega_0} = 0{,}01
+\]
+\begin{table}[htbp]
+    \centering
+    \caption{Waktu ternormalisasi untuk mencapai ambang 1\% pada variasi $q$.}
+    \label{tab:waktu_ternormalisasi}
+    \begin{tabular}{r l r}
+        \toprule
+        \textbf{$q$} & \textbf{Model} & \textbf{Waktu ambang $u$} \\
+        \midrule
+        0,00 & Linear & 4,6052 \\
+        0,25 & Gabungan & 5,7611 \\
+        0,50 & Gabungan & 7,8439 \\
+        0,75 & Gabungan & 12,9937 \\
+        1,00 & Kuadratik & 99,0000 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+Berdasarkan Tabel 5.1, peningkatan nilai $q$ menghasilkan peningkatan waktu yang diperlukan untuk mencapai ambang 1\%. Model linear mencapai ambang dalam waktu 4,6052, sedangkan model kuadratik murni memerlukan waktu 99,0000.
+
+Perbedaan tersebut menunjukkan bahwa peningkatan kontribusi hambatan kuadratik menghasilkan respons yang semakin lambat pada fase akhir perlambatan. Hal ini berkaitan dengan karakteristik torsi kuadratik yang semakin kecil ketika kecepatan sudut menurun.
+
+Pada skenario $q=0{,}75$, waktu ambang mencapai 12,9937, sehingga ambang tersebut berada sedikit di luar rentang waktu yang ditampilkan pada grafik respons sebelumnya. Sementara itu, model kuadratik murni membutuhkan waktu yang jauh lebih panjang untuk mencapai ambang 1\%.
+
+Perlu diperhatikan bahwa seluruh nilai waktu pada tabel ini merupakan waktu ternormalisasi, bukan waktu berhenti aktual kipas dalam satuan detik.
+
+\subsection{Analisis Sensitivitas Koefisien Hambatan}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{figure_3_parameter_sensitivity.png}
+    
+    \caption{Gambar 5.3. Sensitivitas respons kecepatan sudut terhadap perubahan koefisien hambatan linear dan kuadratik.}
+\end{figure}
+Gambar 5.3. Sensitivitas respons kecepatan sudut terhadap perubahan koefisien hambatan linear dan kuadratik.
+
+Analisis sensitivitas dilakukan dengan memvariasikan koefisien $\beta$ dan $\gamma$ pada tiga tingkat, yaitu 0,5; 1,0; dan 1,5. Pengujian dilakukan pada model linear, kuadratik, serta gabungan untuk mengamati pengaruh masing-masing koefisien terhadap respons perlambatan.
+
+Pada model linear, peningkatan nilai $\beta$ menghasilkan penurunan kecepatan sudut yang lebih cepat. Hal serupa terlihat pada model kuadratik ketika nilai $\gamma$ ditingkatkan. Hasil ini menunjukkan bahwa peningkatan koefisien hambatan memperbesar kontribusi torsi resistif terhadap perlambatan sistem.
+
+Pada model gabungan, variasi $\beta$ dan $\gamma$ menunjukkan pengaruh yang berbeda terhadap respons. Ketika $\gamma$ dipertahankan sebesar 1, peningkatan $\beta$ menghasilkan penurunan waktu mencapai ambang. Sebaliknya, ketika $\beta$ dipertahankan sebesar 1, peningkatan $\gamma$ juga mempercepat respons mencapai ambang, tetapi perubahan waktunya relatif lebih kecil.
+
+Untuk mengevaluasi pengaruh tersebut secara kuantitatif, waktu mencapai ambang 1\% pada seluruh skenario disajikan pada Tabel 5.2.
+\begin{table}[H]
+    \centering
+    \caption{Waktu ternormalisasi mencapai ambang 1\% pada variasi koefisien hambatan.}
+    \label{tab:sensitivitas_koefisien}
+    \begin{tabular}{l r r r}
+        \toprule
+        \textbf{Model} & \textbf{$\beta$} & \textbf{$\gamma$} & \textbf{Waktu ambang $s$} \\
+        \midrule
+        Linear & 0,5 & 0 & 9,2103 \\
+        Linear & 1,0 & 0 & 4,6052 \\
+        Linear & 1,5 & 0 & 3,0701 \\
+        Kuadratik & 0 & 0,5 & 198,0000 \\
+        Kuadratik & 0 & 1,0 & 99,0000 \\
+        Kuadratik & 0 & 1,5 & 66,0000 \\
+        Gabungan & 0,5 & 1,0 & 7,0527 \\
+        Gabungan & 1,0 & 1,0 & 3,9220 \\
+        Gabungan & 1,5 & 1,0 & 2,7340 \\
+        Gabungan & 1,0 & 0,5 & 4,2047 \\
+        Gabungan & 1,0 & 1,0 & 3,9220 \\
+        Gabungan & 1,0 & 1,5 & 3,7038 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+Hasil pada Tabel 5.2 memperlihatkan bahwa perubahan koefisien hambatan memengaruhi waktu yang diperlukan untuk mencapai ambang kecepatan. Pada model linear, peningkatan $\beta$ dari 0,5 menjadi 1,5 mengurangi waktu ambang dari 9,2103 menjadi 3,0701. Pada model kuadratik, peningkatan $\gamma$ dari 0,5 menjadi 1,5 mengurangi waktu ambang dari 198,0000 menjadi 66,0000.
+
+Pada model gabungan, peningkatan $\beta$ dari 0,5 menjadi 1,5 ketika $\gamma=1$ menurunkan waktu ambang dari 7,0527 menjadi 2,7340. Sementara itu, peningkatan $\gamma$ dari 0,5 menjadi 1,5 ketika $\beta=1$ menurunkan waktu ambang dari 4,2047 menjadi 3,7038.
+
+Perbandingan ini menunjukkan bahwa sensitivitas waktu ambang terhadap perubahan koefisien bergantung pada bentuk model hambatan yang digunakan. Pada model gabungan, kedua koefisien memberikan kontribusi terhadap perlambatan, tetapi pengaruhnya tidak identik.
+
+Nilai waktu pada Tabel 5.2 menggunakan variabel waktu ternormalisasi $s$ dari formulasi $\beta,\gamma$. Oleh karena itu, nilainya tidak dibandingkan secara langsung dengan waktu $u$ pada Tabel 5.1.
+
+\subsection{Keterbatasan Model}
+Meskipun hasil simulasi menunjukkan konsistensi numerik yang baik, terdapat beberapa keterbatasan yang perlu diperhatikan dalam interpretasi hasil penelitian.
+
+Pertama, seluruh simulasi menggunakan parameter ternormalisasi dan nilai koefisien eksploratif. Parameter tersebut belum diperoleh melalui pengukuran maupun identifikasi eksperimental pada kipas Maspion EX-167 S. Oleh karena itu, hasil simulasi merepresentasikan perilaku model matematis dan belum dapat digunakan untuk menyatakan waktu berhenti aktual kipas.
+
+Kedua, sistem direpresentasikan menggunakan \textit{equivalent resistive torque} yang menggabungkan pengaruh hambatan terhadap gerak rotasi ke dalam model linear, kuadratik, dan gabungan. Pendekatan ini menyederhanakan dinamika sistem dan tidak memisahkan setiap sumber hambatan secara individual.
+
+Ketiga, perubahan parameter momen inersia dan koefisien hambatan tidak dimodelkan sebagai perubahan fisik kipas secara bersamaan. Analisis sensitivitas dilakukan dengan mempertahankan parameter lain agar pengaruh masing-masing variabel dapat diamati secara terkontrol.
+
+Dengan demikian, hasil penelitian ini berfokus pada perbandingan karakteristik matematis ketiga model torsi hambatan dalam merepresentasikan perlambatan rotasi, bukan pada prediksi eksperimental karakteristik aktual kipas.
+
+\section{Kesimpulan}
+Penelitian ini telah menganalisis perlambatan rotasi kipas angin setelah pemutusan sumber daya listrik menggunakan pendekatan \textit{equivalent resistive torque}. Tiga model torsi hambatan, yaitu model linear, kuadratik, dan gabungan, dibandingkan untuk mengetahui pengaruh karakteristik torsi hambatan terhadap respons kecepatan sudut, percepatan sudut, serta waktu pencapaian ambang 1\% dari kecepatan sudut awal.
+
+Hasil simulasi menunjukkan bahwa setiap model menghasilkan karakteristik perlambatan yang berbeda. Pada skenario perbandingan dengan kemiringan perlambatan awal yang sama, peningkatan kontribusi komponen hambatan kuadratik menghasilkan waktu pencapaian ambang 1\% yang lebih panjang. Sebaliknya, analisis sensitivitas menunjukkan bahwa peningkatan koefisien hambatan linear maupun kuadratik mempercepat penurunan kecepatan sudut dalam masing-masing kelompok skenario.
+
+Implementasi numerik menggunakan Python juga telah diverifikasi melalui metode ode45 pada MATLAB. Galat maksimum antara solusi numerik dan analitik tercatat sekitar $4{,}88 \times 10^{-11}$, yang menunjukkan kesesuaian numerik yang tinggi pada skenario yang diuji.
+
+Dengan demikian, penelitian ini menunjukkan bahwa pemilihan model torsi hambatan berpengaruh terhadap prediksi respons perlambatan rotasi. Pendekatan yang digunakan menyediakan kerangka komparatif untuk memahami perilaku \textit{fan coast-down} melalui simulasi. Namun, karena penelitian ini menggunakan parameter ternormalisasi dan tidak melibatkan pengujian fisik, hasilnya belum dapat digunakan untuk menentukan model yang paling akurat dalam merepresentasikan kipas Maspion EX-167 S secara aktual. Validasi eksperimental dan identifikasi parameter menjadi pengembangan yang dapat dilakukan pada penelitian selanjutnya.
+
+\subsection{Referensi}
+\begin{thebibliography}{9}
+
+\bibitem{szanto2022}
+A. Sz{\'a}nt{\'o}, {\'E}. {\'A}d{\'a}mk{\'o}, G. Juh{\'a}sz, and G. {\'A}. Sziki, ``Simultaneous measurement of the moment of inertia and braking torque of electric motors applying additional inertia,'' \textit{Measurement}, vol. 204, Art. no. 112135, 2022, doi: 10.1016/j.measurement.2022.112135.
+
+\bibitem{sziki2024}
+G. {\'A}. Sziki, A. Sz{\'a}nt{\'o}, and {\'E}. {\'A}d{\'a}mk{\'o}, ``Review of methods for determining the moment of inertia and friction torque of electric motors,'' \textit{Acta Polytechnica Hungarica}, vol. 21, no. 4, 2024.
+
+\bibitem{chen2023}
+Y. Chen, Y. Zeng, H. Li, J. Zhang, and L. Zhang, ``Research on the measurement technology of rotational inertia of rigid body based on the principles of monocular vision and torsion pendulum,'' \textit{Sensors}, vol. 23, no. 10, Art. no. 4787, 2023, doi: 10.3390/s23104787.
+
+\end{thebibliography}
+
+\section{Appendix Python}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Tangkapan Layar 2026-12-15 pukul 01.55.36.png}
+   
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Tangkapan Layar 2026-12-15 pukul 01.56.10.png}
+    
+\end{figure}
+
+\begin{figure}
+    \centering
+
+    \includegraphics[width=0.5\linewidth]{Tangkapan Layar 2026-12-15 pukul 01.56.22.png}
+  
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Tangkapan Layar 2026-12-15 pukul 01.56.39.png}
+   
+\begin{figure}
+        \centering
+        \includegraphics[width=0.5\linewidth]{Tangkapan Layar 2026-12-15 pukul 01.56.49.png}
+     
+    \end{figure}
+    
+\end{figure}
+\end{document}
+
